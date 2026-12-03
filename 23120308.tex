@@ -1,0 +1,256 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}
+
+\usepackage[a4paper,left=3.0cm,right=2.0cm,top=2.0cm,bottom=2.0cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\definecolor{NavyBlue}{HTML}{002060}
+\definecolor{ZebraRow}{HTML}{F2F5F9}
+\definecolor{CodeBg}{HTML}{F8FAFC}
+\definecolor{CodeBorder}{HTML}{CBD5E1}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=NavyBlue,
+    urlcolor=NavyBlue,
+    citecolor=NavyBlue
+}
+\urlstyle{same}
+
+\renewcommand{\contentsname}{\centering\fontsize{16}{20}\selectfont\bfseries\color{NavyBlue} MỤC LỤC}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+
+\titleformat{\section}{\fontsize{14}{18}\selectfont\bfseries\color{NavyBlue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\fontsize{12.5}{16}\selectfont\bfseries\color{NavyBlue}}{\thesubsection}{0.5em}{}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{CodeBg},
+    frame=single,
+    rulecolor=\color{CodeBorder},
+    breaklines=true,
+    columns=flexible,
+    keepspaces=true,
+    aboveskip=6pt,
+    belowskip=6pt
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} Báo cáo SpeedRunEthereum Challenges 0--5}
+\fancyhead[R]{\small\color{gray} MSSV: 23120308}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+\sloppy
+
+% ==============================================================================
+% TRANG BIA (PAGE 1)
+% ==============================================================================
+\begin{titlepage}
+\begin{center}
+{\Large \bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH \par}
+{\Large \bfseries TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN \par}
+{\large \bfseries KHOA CÔNG NGHỆ THÔNG TIN \par}
+
+\vspace{3.5cm}
+
+{\fontsize{19}{25}\selectfont \bfseries \color{NavyBlue} BÁO CÁO THỰC HÀNH SPEEDRUNETHEREUM CHALLENGES 0--5 \par}
+
+\vspace{2.5cm}
+
+\begin{flushleft}
+\hspace{2.5cm}
+\large
+\begin{tabular}{ll}
+Họ tên: & [Họ và tên sinh viên] \\
+MSSV:   & 23120308 \\
+\end{tabular}
+\end{flushleft}
+
+\vfill
+
+{\large Thành phố Hồ Chí Minh, Tháng 12 Năm 2026 \par}
+\end{center}
+\end{titlepage}
+
+% ==============================================================================
+% MUC LUC (PAGE 2)
+% ==============================================================================
+\newpage
+\pagenumbering{roman}
+\pagestyle{empty}
+\tableofcontents
+\clearpage
+
+% ==============================================================================
+% NOI DUNG BAI LAM (PAGE 3+)
+% ==============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{fancy}
+
+\section{Tổng quan kết quả thực nghiệm}
+
+Toàn bộ sáu bài thực hành từ Challenge 0 đến Challenge 5 trên nền tảng SpeedRunEthereum đã được hoàn thiện bằng bộ công cụ Scaffold-ETH 2 (create-eth phiên bản 2.0.23, Hardhat và Next.js App Router). Tất cả 130 ca kiểm thử đơn vị (unit test) trên mạng mô phỏng Hardhat đều đạt kết quả thành công, toàn bộ smart contract đã được triển khai trên mạng thử nghiệm Sepolia và giao diện người dùng tương ứng đã được xuất bản lên Vercel.
+
+Mã nguồn đầy đủ của cả sáu bài thực hành cùng cấu hình triển khai và tài liệu kỹ thuật chi tiết được lưu trữ tập trung tại repository GitHub công khai:
+
+\url{https://github.com/nguyenhoclaptrinh/speedrunethereum-challenges}
+
+Bảng 1 tổng hợp các thông số kiểm chứng thực nghiệm của từng challenge, bao gồm tỷ lệ đạt kiểm thử, địa chỉ hợp đồng chính trên Sepolia và đường dẫn ứng dụng Vercel.
+
+\begin{table}[h!]
+\centering
+\caption{Tổng hợp kết quả kiểm thử và triển khai Challenge 0--5}
+\vspace{4pt}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\centering\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\rowcolor{NavyBlue}
+\textcolor{white}{\textbf{Challenge}} & \textcolor{white}{\textbf{Unit Test}} & \textcolor{white}{\textbf{Contract chính (Sepolia)}} & \textcolor{white}{\textbf{Frontend Vercel}} \\
+\midrule
+C0: Tokenization & 3/3 & \url{https://sepolia.etherscan.io/address/0xce3d7ee187685ff7811dea8288ded5941565860f} & \url{https://tokenization-kohl.vercel.app} \\
+\rowcolor{ZebraRow}
+C1: Crowdfunding & 13/13 & \url{https://sepolia.etherscan.io/address/0xf0202d735a7b7796b9bdc8ecb347aaf563396d5c} & \url{https://nextjs-nu-eight-77.vercel.app} \\
+C2: Token Vendor & 13/13 & \url{https://sepolia.etherscan.io/address/0xfc92bf641f1f420145f764f8a98348129009c16f} & \url{https://challenge-token-vendor-zeta.vercel.app} \\
+\rowcolor{ZebraRow}
+C3: Dice Game & 8/8 & \url{https://sepolia.etherscan.io/address/0x9a8763b91c436cbf75db2de679e99b9763e0d8f7} & \url{https://challenge-dice-game-beta-three.vercel.app} \\
+C4: Build a DEX & 12/12 & \url{https://sepolia.etherscan.io/address/0x3ef40b30917c67b4458aea3c57ce855a2e5064cd} & \url{https://challenge-dex-two-delta.vercel.app} \\
+\rowcolor{ZebraRow}
+C5: Oracles & 81/81 & \url{https://sepolia.etherscan.io/address/0x4e57fe4b674bfabfdfa1440397b1b8e180643e1e} & \url{https://challenge-oracles-omega.vercel.app} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong quá trình đóng gói và xuất bản ứng dụng lên Vercel từ thư mục con Next.js, hệ thống phát hiện xung đột phiên bản gói phụ thuộc @coinbase/cdp-sdk do Vercel chỉ đọc tập tin package.json cục bộ thay vì tập tin ở thư mục gốc monorepo. Việc bổ sung trường resolutions ghim phiên bản 1.52.0 trực tiếp trong package.json của Next.js đã khắc phục triệt để lỗi biên dịch trên đám mây. Tương tự, ở tầng Hardhat, việc ghim hardhat-deploy về phiên bản 2.0.30 loại bỏ xung đột peer dependency HHE202 với rocketh 0.19.20.
+
+\section{Challenge 0: Tokenization}
+
+Hợp đồng YourCollectible cài đặt chuẩn ERC-721 kết hợp hai phần mở rộng ERC721Enumerable và ERC721URIStorage, cho phép đúc NFT kèm siêu dữ liệu lưu trữ trên IPFS và truy vấn danh sách token theo chủ sở hữu. Bộ kiểm thử Hardhat đạt 3/3 ca thành công, hợp đồng triển khai tại địa chỉ 0xce3d7ee187685ff7811dea8288ded5941565860f (mã nguồn đã được verify trên Sepolia Etherscan) và giao diện vận hành tại \url{https://tokenization-kohl.vercel.app}.
+
+Hàm mintItem nhận địa chỉ người nhận và chuỗi tokenURI, tăng biến đếm tokenIdCounter và phát hành sự kiện Transfer khi đúc hoặc chuyển nhượng. Trang giao diện đọc lại lịch sử sự kiện thông qua hook useScaffoldEventHistory để hiển thị danh sách sở hữu và lịch sử giao dịch theo thời gian thực.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.88\textwidth]{screenshots/c0_submission.png}
+\caption{\textit{Minh chứng nộp bài Challenge 0: Tokenization trên SpeedRunEthereum.}}
+\end{figure}
+
+\section{Challenge 1: Crowdfunding App}
+
+Hợp đồng CrowdFund điều phối quá trình gọi vốn ETH cộng đồng với ngưỡng mục tiêu 1 ether và thời hạn 30 giây kể từ thời điểm triển khai, vượt qua 13/13 ca kiểm thử đơn vị. Hợp đồng CrowdFund được triển khai và verify tại 0xf0202d735a7b7796b9bdc8ecb347aaf563396d5c, liên kết với hợp đồng FundingRecipient tại 0xa8aada9ef20b75189110dd1f156f55aca9592325, cùng giao diện tại \url{https://nextjs-nu-eight-77.vercel.app}.
+
+Cơ chế chuyển trạng thái được bảo vệ bằng modifier notCompleted và hàm execute:
+\begin{itemize}
+\item Khi hết thời hạn và số dư hợp đồng đạt tối thiểu 1 ether, hàm execute chuyển toàn bộ ETH sang FundingRecipient.complete.
+\item Khi hết thời hạn nhưng chưa đạt ngưỡng, cờ openToWithdraw được kích hoạt để từng người đóng góp tự rút lại phần ETH của mình thông qua hàm withdraw.
+\item Hàm withdraw áp dụng mẫu Checks-Effects-Interactions, đặt balances[msg.sender] về 0 trước khi gọi lệnh chuyển ETH nhằm ngăn chặn tấn công reentrancy, đồng thời hàm receive chuyển tiếp trực tiếp các giao dịch gửi ETH thuần vào luồng contribute.
+\end{itemize}
+
+\begin{lstlisting}[language=bash]
+13 passing (3s)
+CrowdFund deployed: 0xf0202d735a7b7796b9bdc8ecb347aaf563396d5c (verified)
+FundingRecipient deployed: 0xa8aada9ef20b75189110dd1f156f55aca9592325 (verified)
+\end{lstlisting}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.88\textwidth]{screenshots/c1_submission.png}
+\caption{\textit{Minh chứng nộp bài Challenge 1: Crowdfunding App trên SpeedRunEthereum.}}
+\end{figure}
+
+\section{Challenge 2: Token Vendor}
+
+Hệ thống gồm hợp đồng token YourToken (chuẩn ERC-20, tổng cung 1000 token) và máy bán hàng tự động Vendor (kế thừa Ownable) hoạt động theo tỷ giá cố định 100 token cho mỗi ETH, đạt 13/13 ca kiểm thử. Cả hai hợp đồng đã được verify trên Sepolia Etherscan lần lượt tại 0x57d82a9ba4539599fdc9de1f4eb0c9397cf5783f và 0xfc92bf641f1f420145f764f8a98348129009c16f, phục vụ giao diện tại \url{https://challenge-token-vendor-zeta.vercel.app}.
+
+Luồng mua token (buyTokens) xác thực giá trị ETH gửi kèm khác 0 và kiểm tra tồn kho token của Vendor trước khi chuyển giao. Ngược lại, luồng bán lại token (sellTokens) sử dụng cơ chế ủy quyền hai bước của ERC-20: người dùng gọi approve cho phép địa chỉ Vendor chi tiêu lượng token xác định, sau đó Vendor thực thi transferFrom để thu hồi token và hoàn trả lượng ETH tương ứng qua call. Quyền rút ETH tích lũy (withdraw) được giới hạn nghiêm ngặt qua modifier onlyOwner.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.88\textwidth]{screenshots/c2_submission.png}
+\caption{\textit{Minh chứng nộp bài Challenge 2: Token Vendor trên SpeedRunEthereum.}}
+\end{figure}
+
+\section{Challenge 3: Dice Game}
+
+Hợp đồng tấn công RiggedRoll khai thác lỗ hổng giả ngẫu nhiên tất định trong DiceGame, đạt 8/8 ca kiểm thử với tỷ lệ thắng 100 phần trăm ở các lần gọi thành công. Hợp đồng DiceGame (nạp sẵn 0.005 ETH tiền thưởng) và RiggedRoll đã được triển khai trên Sepolia tại 0x3e73f6b3d781790ef0050347fe11653f4d69f909 và 0x9a8763b91c436cbf75db2de679e99b9763e0d8f7, kết nối với giao diện tại \url{https://challenge-dice-game-beta-three.vercel.app}.
+
+Vì DiceGame tính giá trị roll bằng phép băm keccak256 trên ba biến công khai là blockhash của block liền trước, địa chỉ hợp đồng và biến đếm nonce rồi chia lấy dư cho 16, hàm riggedRoll có thể tái tính toán chính xác kết quả ngay trong cùng ngữ cảnh giao dịch. Nếu kết quả dự đoán lớn hơn 5, hàm chủ động hoàn tác giao dịch bằng lỗi NotWinningRoll để không mất phí cược 0.002 ether; chỉ khi kết quả nhỏ hơn hoặc bằng 5, hàm mới chuyển tiền cược sang DiceGame.rollTheDice để nhận thưởng.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.88\textwidth]{screenshots/c3_submission.png}
+\caption{\textit{Minh chứng nộp bài Challenge 3: Dice Game trên SpeedRunEthereum.}}
+\end{figure}
+
+\section{Challenge 4: Build a DEX}
+
+Sàn giao dịch phi tập trung DEX cài đặt mô hình tạo lập thị trường tự động theo công thức tích hằng số x nhân y bằng k với mức phí giao dịch 0.3 phần trăm, đạt 12/12 ca kiểm thử. Hợp đồng DEX và token Balloons đã được verify trên Sepolia tại 0x3ef40b30917c67b4458aea3c57ce855a2e5064cd và 0x7455731544be86177b5e24969972d911ba1336b4 (khởi tạo thanh khoản ban đầu 0.02 ETH và 0.02 BAL), vận hành cùng giao diện tại \url{https://challenge-dex-two-delta.vercel.app}.
+
+Hàm price tính lượng đầu ra theo công thức nhân phần đầu vào với 997 trên mẫu số gồm 1000 lần dự trữ đầu vào cộng 997 lần lượng đầu vào nhằm tránh sai số làm tròn số nguyên trong Solidity. Giao dịch hoán đổi hai chiều (ethToToken và tokenToEth) đọc dự trữ trước khi cộng thêm lượng nạp mới, trong khi cơ chế cung cấp thanh khoản (deposit) cộng thêm 1 wei vào lượng token nạp để bù trừ phần làm tròn xuống khi chia nguyên.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.88\textwidth]{screenshots/c4_submission.png}
+\caption{\textit{Minh chứng nộp bài Challenge 4: Build a DEX trên SpeedRunEthereum.}}
+\end{figure}
+
+\section{Challenge 5: Oracles}
+
+Challenge 5 hoàn thiện ba kiến trúc oracle từ mô hình tập trung đến phi tập trung kinh tế, đạt 81/81 ca kiểm thử đơn vị (14 ca cho WhitelistOracle, 32 ca cho StakingOracle và 35 ca cho OptimisticOracle). Toàn bộ năm hợp đồng thuộc ba phân hệ đã được triển khai lên Sepolia và tích hợp tại giao diện \url{https://challenge-oracles-omega.vercel.app}.
+
+\begin{table}[h!]
+\centering
+\caption{Danh sách hợp đồng triển khai cho Challenge 5 trên Sepolia}
+\vspace{4pt}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\rowcolor{NavyBlue}
+\textcolor{white}{\textbf{Phân hệ}} & \textcolor{white}{\textbf{Hợp đồng}} & \textcolor{white}{\textbf{Địa chỉ Sepolia}} \\
+\midrule
+00\_Whitelist & WhitelistOracle & 0xfc1d4d21d6b6d4846c51e19de48c54363479897e \\
+\rowcolor{ZebraRow}
+01\_Staking & ORA (OracleToken) & 0xa4bd907d8f9dc8c0ccf1e8470bafd7f25e9921cf \\
+01\_Staking & StakingOracle & 0xab1729ac098d64c52714dcaf3d5d209fe62486b4 \\
+\rowcolor{ZebraRow}
+02\_Optimistic & OptimisticOracle & 0x4e57fe4b674bfabfdfa1440397b1b8e180643e1e \\
+02\_Optimistic & Decider & 0xe42acea56bd66c6edd1716339a54f53c1834fc64 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Đặc tả kỹ thuật của ba phân hệ được kiểm chứng qua các cơ chế sau:
+\begin{itemize}
+\item WhitelistOracle sử dụng mảng động các hợp đồng SimpleOracle, lọc bỏ báo giá quá hạn 24 giây và tính trung vị bằng thư viện StatisticsUtils.
+\item StakingOracle yêu cầu node ký quỹ tối thiểu 100 ORA, thưởng 1 ORA mỗi lần báo cáo hợp lệ theo từng bucket 24 block, khấu trừ 1 ORA cho mỗi bucket bỏ lỡ khi rút ký quỹ qua exitNode, và cắt phạt 100 ORA (trích 10 phần trăm cho người tố cáo) khi giá lệch quá 10 phần trăm so với trung vị bucket.
+\item OptimisticOracle vận hành theo vòng đời sáu trạng thái (Invalid, Asserted, Proposed, Disputed, Settled, Expired), yêu cầu tiền cọc gấp đôi tiền thưởng với cửa sổ tranh chấp 3 phút và ủy quyền phân xử cuối cùng cho hợp đồng Decider.
+\end{itemize}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.88\textwidth]{screenshots/c5_submission.png}
+\caption{\textit{Minh chứng nộp bài Challenge 5: Oracles trên SpeedRunEthereum.}}
+\end{figure}
+
+\end{document}
