@@ -1,0 +1,28 @@
+# Secrets & environment
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies & build caches
+**/node_modules/
+**/.next/
+**/out/
+**/cache/
+**/artifacts/
+**/typechain-types/
+**/types/ethers-contracts/
+**/.vercel/
+
+# LaTeX intermediate files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+
+# OS / Editor
+.DS_Store
+Thumbs.db
