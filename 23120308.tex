@@ -1,67 +1,107 @@
-\documentclass[12pt,a4paper]{article}
+\documentclass[oneside,a4paper,12pt]{article}
 
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
 \setmonofont{Consolas}
 
-\usepackage[a4paper,left=3.0cm,right=2.0cm,top=2.0cm,bottom=2.0cm]{geometry}
+\usepackage[
+  top=20mm,
+  bottom=18mm,
+  left=22mm,
+  right=20mm,
+  includefoot
+]{geometry}
 \usepackage{setspace}
-\setstretch{1.25}
+\setstretch{1.0}
 \usepackage{indentfirst}
-\setlength{\parindent}{1.27cm}
-\setlength{\parskip}{4pt}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{3em}
 
 \usepackage{graphicx}
-\usepackage{float}
-\usepackage[table]{xcolor}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{float}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{lastpage}
 \usepackage{fancyhdr}
-\usepackage{titlesec}
 \usepackage{listings}
-\usepackage{xurl}
-\usepackage{hyperref}
 
-\definecolor{NavyBlue}{HTML}{002060}
-\definecolor{ZebraRow}{HTML}{F2F5F9}
-\definecolor{CodeBg}{HTML}{F8FAFC}
-\definecolor{CodeBorder}{HTML}{CBD5E1}
+\definecolor{HCMUSBlue}{HTML}{165A9F}
+\definecolor{SoftBlue}{HTML}{EAF3FA}
+\definecolor{SoftGray}{HTML}{F4F5F6}
+\definecolor{FrameGray}{HTML}{CBD5E1}
 
-\hypersetup{
-    colorlinks=true,
-    linkcolor=NavyBlue,
-    urlcolor=NavyBlue,
-    citecolor=NavyBlue
-}
-\urlstyle{same}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-\renewcommand{\contentsname}{\centering\fontsize{16}{20}\selectfont\bfseries\color{NavyBlue} MỤC LỤC}
-\renewcommand{\figurename}{Hình}
-\renewcommand{\tablename}{Bảng}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\titleformat{\section}[block]
+  {\bfseries\Large}
+  {\thesection.}
+  {0.6em}
+  {}
+  [\vspace{0.3ex}\titlerule]
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
 
-\titleformat{\section}{\fontsize{14}{18}\selectfont\bfseries\color{NavyBlue}}{\thesection.}{0.5em}{}
-\titleformat{\subsection}{\fontsize{12.5}{16}\selectfont\bfseries\color{NavyBlue}}{\thesubsection}{0.5em}{}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
 
 \lstset{
     basicstyle=\ttfamily\small,
-    backgroundcolor=\color{CodeBg},
+    backgroundcolor=\color{SoftGray},
     frame=single,
-    rulecolor=\color{CodeBorder},
+    rulecolor=\color{FrameGray},
     breaklines=true,
     columns=flexible,
     keepspaces=true,
+    xleftmargin=6pt,
+    framexleftmargin=6pt,
+    framesep=5pt,
     aboveskip=6pt,
     belowskip=6pt
 }
 
-\setlength{\headheight}{14pt}
+\usepackage{xurl}
+\usepackage[unicode,colorlinks=true,linkcolor=HCMUSBlue,citecolor=HCMUSBlue,urlcolor=HCMUSBlue]{hyperref}
+\urlstyle{same}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\crefname{section}{mục}{các mục}
+\Crefname{section}{Mục}{Các mục}
+\crefname{subsection}{mục}{các mục}
+\Crefname{subsection}{Mục}{Các mục}
+\crefname{table}{bảng}{các bảng}
+\Crefname{table}{Bảng}{Các bảng}
+\crefname{figure}{hình}{các hình}
+\Crefname{figure}{Hình}{Các hình}
+
+\renewcommand{\contentsname}{\centering\Large\bfseries MỤC LỤC}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+
+\setlength{\headheight}{14.5pt}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\color{gray} Báo cáo SpeedRunEthereum Challenges 0--5}
 \fancyhead[R]{\small\color{gray} MSSV: 23120308}
-\fancyfoot[C]{\thepage}
+\fancyfoot[C]{\small Trang \thepage\ / \pageref{LastPage}}
 \renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\reporttitle}{SPEEDRUNETHEREUM CHALLENGES 0--5}
+\newcommand{\studentname}{Trương Thái Nguyên}
+\newcommand{\studentid}{23120308}
+\newcommand{\reportdate}{tháng 12 năm 2026}
 
 \begin{document}
 \sloppy
@@ -69,40 +109,46 @@
 % ==============================================================================
 % TRANG BIA (PAGE 1)
 % ==============================================================================
+\hypersetup{pageanchor=false}
 \begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=1.5pt]
+    ($(current page.north west)+(1.8cm,-1.8cm)$)
+    rectangle
+    ($(current page.south east)+(-1.5cm,1.8cm)$);
+\end{tikzpicture}
+
 \begin{center}
-{\Large \bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH \par}
-{\Large \bfseries TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN \par}
-{\large \bfseries KHOA CÔNG NGHỆ THÔNG TIN \par}
+  \textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\
+  \textbf{TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\
+  \textbf{KHOA CÔNG NGHỆ THÔNG TIN}
 
-\vspace{3.5cm}
+  \vspace{3.0cm}
+  {\Large\bfseries BÁO CÁO THỰC HÀNH\par}\vspace{0.5cm}
+  {\LARGE\bfseries \reporttitle\par}
 
-{\fontsize{19}{25}\selectfont \bfseries \color{NavyBlue} BÁO CÁO THỰC HÀNH SPEEDRUNETHEREUM CHALLENGES 0--5 \par}
+  \vspace{2.5cm}
+  \begin{flushleft}
+  \hspace{2.2cm}
+  \large
+  \begin{tabular}{ll}
+  Họ tên: & \studentname \\
+  MSSV:   & \studentid \\
+  \end{tabular}
+  \end{flushleft}
 
-\vspace{2.5cm}
-
-\begin{flushleft}
-\hspace{2.5cm}
-\large
-\begin{tabular}{ll}
-Họ tên: & [Họ và tên sinh viên] \\
-MSSV:   & 23120308 \\
-\end{tabular}
-\end{flushleft}
-
-\vfill
-
-{\large Thành phố Hồ Chí Minh, Tháng 12 Năm 2026 \par}
+  \vfill
+  \textbf{Thành phố Hồ Chí Minh, \reportdate}
 \end{center}
 \end{titlepage}
 
 % ==============================================================================
 % MUC LUC (PAGE 2)
 % ==============================================================================
-\newpage
+\hypersetup{pageanchor=true}
 \pagenumbering{roman}
 \pagestyle{empty}
-\tableofcontents
+{\setstretch{1.0}\setlength{\parskip}{0pt}\tableofcontents}
 \clearpage
 
 % ==============================================================================
@@ -113,40 +159,42 @@ MSSV:   & 23120308 \\
 \pagestyle{fancy}
 
 \section{Tổng quan kết quả thực nghiệm và minh chứng}
+\label{sec:overview}
 
-Sáu bài thực hành từ Challenge 0 đến Challenge 5 của bộ bài tập SpeedRunEthereum đã được hoàn thiện trên nền tảng Scaffold-ETH 2 (create-eth phiên bản 2.0.23, Hardhat, Solidity và Next.js App Router). Toàn bộ 130 ca kiểm thử đơn vị cục bộ đều đạt kết quả thành công, toàn bộ smart contract đã được triển khai lên mạng thử nghiệm Sepolia và các ứng dụng giao diện tương ứng đã được xuất bản lên Vercel.
+Sáu bài thực hành từ Challenge 0 đến Challenge 5 của bộ bài tập SpeedRunEthereum đã được hoàn thiện trên nền tảng Scaffold-ETH 2 (create-eth phiên bản 2.0.23, Hardhat, Solidity và Next.js App Router). Toàn bộ 130 ca kiểm thử đơn vị cục bộ đều đạt kết quả thành công, toàn bộ smart contract đã được triển khai và verify mã nguồn trên Sepolia Etherscan, đồng thời các ứng dụng giao diện tương ứng đã được xuất bản lên Vercel.
 
-Mã nguồn đầy đủ của sáu bài thực hành, lịch sử triển khai và tài liệu phân tích chi tiết được lưu trữ tại một repository GitHub duy nhất: \url{https://github.com/nguyenhoclaptrinh/speedrunethereum-challenges}.
+Mã nguồn đầy đủ của sáu bài thực hành, lịch sử triển khai và tài liệu phân tích kỹ thuật chi tiết được lưu trữ tại một repository GitHub duy nhất: \url{https://github.com/nguyenhoclaptrinh/speedrunethereum-challenges}.
 
 Trong quá trình chuẩn hóa chuỗi công cụ biên dịch, hai vấn đề phụ thuộc gói đã được xử lý thực nghiệm. Thứ nhất, phiên bản hardhat-deploy tự động nâng lên 2.4.0 phát sinh xung đột HHE202 với rocketh 0.19.20, được khắc phục bằng cách ghim hardhat-deploy về phiên bản 2.0.30. Thứ hai, khi triển khai độc lập thư mục Next.js lên Vercel, trình quản lý gói không đọc trường resolutions ở thư mục gốc, dẫn đến lỗi biên dịch từ gói @coinbase/cdp-sdk; việc ghim phiên bản 1.52.0 trực tiếp trong package.json cục bộ của Next.js đã giải quyết dứt điểm lỗi này.
 
 \begin{table}[H]
 \centering
 \caption{Danh sách đường dẫn triển khai Challenge 0--5 trên Sepolia và Vercel}
-\vspace{4pt}
-\small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.8cm}}
+\label{tab:deployments}
+{\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{L{2.8cm} Y L{4.6cm}}
 \toprule
-\rowcolor{NavyBlue}
-\textcolor{white}{\textbf{Challenge}} & \textcolor{white}{\textbf{Testnet contract URL (Sepolia)}} & \textcolor{white}{\textbf{Frontend Vercel}} \\
+\textbf{Challenge} & \textbf{Testnet contract URL (Sepolia)} & \textbf{Frontend Vercel} \\
 \midrule
 C0: Tokenization & \url{https://sepolia.etherscan.io/address/0xce3d7ee187685ff7811dea8288ded5941565860f} & \url{https://tokenization-kohl.vercel.app} \\
-\rowcolor{ZebraRow}
 C1: Crowdfunding & \url{https://sepolia.etherscan.io/address/0xf0202d735a7b7796b9bdc8ecb347aaf563396d5c} & \url{https://nextjs-nu-eight-77.vercel.app} \\
 C2: Token Vendor & \url{https://sepolia.etherscan.io/address/0xfc92bf641f1f420145f764f8a98348129009c16f} & \url{https://challenge-token-vendor-zeta.vercel.app} \\
-\rowcolor{ZebraRow}
 C3: Dice Game & \url{https://sepolia.etherscan.io/address/0x9a8763b91c436cbf75db2de679e99b9763e0d8f7} & \url{https://challenge-dice-game-beta-three.vercel.app} \\
 C4: Build a DEX & \url{https://sepolia.etherscan.io/address/0x3ef40b30917c67b4458aea3c57ce855a2e5064cd} & \url{https://challenge-dex-two-delta.vercel.app} \\
-\rowcolor{ZebraRow}
 C5: Oracles & \url{https://sepolia.etherscan.io/address/0x4e57fe4b674bfabfdfa1440397b1b8e180643e1e} & \url{https://challenge-oracles-omega.vercel.app} \\
 \bottomrule
-\end{tabularx}
+\end{tabularx}}
 \end{table}
+
+Minh chứng nộp bài tổng hợp cho toàn bộ các challenge được thể hiện ở \cref{fig:submission}.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\textwidth]{screenshots/speedrun_submission.png}
-\caption{\textit{Minh chứng tổng hợp kết quả nộp bài Challenge 0--5 trên SpeedRunEthereum.}}
+\fboxsep=2pt
+\fcolorbox{FrameGray}{white}{\includegraphics[width=0.9\textwidth]{screenshots/speedrun_submission.png}}
+\caption{Minh chứng tổng hợp kết quả nộp bài Challenge 0--5 trên SpeedRunEthereum.}
+\label{fig:submission}
 \end{figure}
 
 \section{Challenge 0: Tokenization (ERC-721)}
@@ -155,9 +203,9 @@ Hợp đồng YourCollectible cài đặt chuẩn tài sản không thể thay t
 
 Cơ chế truy vết và chuyển quyền sở hữu vận hành dựa trên các bất biến sau:
 \begin{itemize}
-\item Mỗi lần gọi mintItem tăng bộ đếm tokenIdCounter theo thứ tự đơn điệu, gán quyền sở hữu nguyên tử cho địa chỉ nhận và lưu chuỗi tokenURI trỏ về đối tượng JSON trên IPFS thông qua route API của Next.js.
-\item Nghiệp vụ chuyển nhượng sử dụng transferFrom kết hợp cơ chế ủy quyền approve hoặc setApprovalForAll; mọi thay đổi quyền sở hữu đều phát sự kiện Transfer để trang lịch sử giao dịch đồng bộ trạng thái.
-\item Các hàm duyệt tập hợp như balanceOf và tokenOfOwnerByIndex hoạt động trực tiếp trên cấu trúc chỉ mục của ERC721Enumerable, giúp truy xuất danh mục NFT theo từng địa chỉ ví mà không cần bộ lập chỉ mục ngoài chuỗi.
+  \item Mỗi lần gọi mintItem tăng bộ đếm tokenIdCounter theo thứ tự đơn điệu, gán quyền sở hữu nguyên tử cho địa chỉ nhận và lưu chuỗi tokenURI trỏ về đối tượng JSON trên IPFS thông qua route API của Next.js.
+  \item Nghiệp vụ chuyển nhượng sử dụng transferFrom kết hợp cơ chế ủy quyền approve hoặc setApprovalForAll; mọi thay đổi quyền sở hữu đều phát sự kiện Transfer để trang lịch sử giao dịch đồng bộ trạng thái.
+  \item Các hàm duyệt tập hợp như balanceOf và tokenOfOwnerByIndex hoạt động trực tiếp trên cấu trúc chỉ mục của ERC721Enumerable, giúp truy xuất danh mục NFT theo từng địa chỉ ví mà không cần bộ lập chỉ mục ngoài chuỗi.
 \end{itemize}
 
 \section{Challenge 1: Crowdfunding App}
@@ -166,9 +214,9 @@ Hợp đồng CrowdFund điều phối gọi vốn cộng đồng bằng ETH v�
 
 Về mặt an toàn hợp đồng thông minh, CrowdFund áp dụng ba lớp bảo vệ:
 \begin{itemize}
-\item Ngăn chặn reentrancy: hàm withdraw tuân thủ trình tự Checks-Effects-Interactions, kiểm tra openToWithdraw rồi xóa balances[msg.sender] về 0 trước khi gọi lệnh chuyển ETH bằng call. Nhờ đó, hợp đồng nhận không thể thực hiện lệnh gọi lồng để rút vượt số dư đã đóng góp.
-\item Bảo vệ trạng thái kết thúc: modifier notCompleted truy vấn FundingRecipient.completed() ở cả execute lẫn withdraw, ngăn chặn mọi thay đổi trạng thái sau khi chiến dịch đã giải ngân thành công.
-\item Xử lý giao dịch gửi ETH thuần: hàm receive chuyển tiếp trực tiếp về contribute để bảo đảm người dùng gửi ETH thẳng vào địa chỉ hợp đồng vẫn được ghi nhận vào ánh xạ balances thay vì bị kẹt vĩnh viễn trong hợp đồng.
+  \item Ngăn chặn reentrancy: hàm withdraw tuân thủ trình tự Checks-Effects-Interactions, kiểm tra openToWithdraw rồi xóa balances[msg.sender] về 0 trước khi gọi lệnh chuyển ETH bằng call. Nhờ đó, hợp đồng nhận không thể thực hiện lệnh gọi lồng để rút vượt số dư đã đóng góp.
+  \item Bảo vệ trạng thái kết thúc: modifier notCompleted truy vấn FundingRecipient.completed() ở cả execute lẫn withdraw, ngăn chặn mọi thay đổi trạng thái sau khi chiến dịch đã giải ngân thành công.
+  \item Xử lý giao dịch gửi ETH thuần: hàm receive chuyển tiếp trực tiếp về contribute để bảo đảm người dùng gửi ETH thẳng vào địa chỉ hợp đồng vẫn được ghi nhận vào ánh xạ balances thay vì bị kẹt vĩnh viễn trong hợp đồng.
 \end{itemize}
 
 \begin{lstlisting}[language=bash]
@@ -185,9 +233,9 @@ Hệ thống Token Vendor kết hợp hợp đồng YourToken (chuẩn ERC-20, t
 
 Điểm trọng tâm của bài toán là sự bất đối xứng giữa luồng mua bằng ETH và luồng bán lại token ERC-20:
 \begin{itemize}
-\item Luồng buyTokens nhận ETH trực tiếp qua payable, xác thực msg.value khác 0 và kiểm tra tồn kho token trong Vendor trước khi gọi transfer. Vì cả ETH và YourToken đều dùng hệ số 10 lũy thừa 18, phép nhân tỷ giá giữ nguyên độ chính xác ở mức wei.
-\item Luồng sellTokens không thể tự động trích token từ ví người bán, do đó bắt buộc áp dụng mẫu ủy quyền hai bước: người dùng gọi YourToken.approve cấp hạn mức cho Vendor, sau đó gọi sellTokens để Vendor thực thi transferFrom thu hồi token và hoàn trả ETH qua call. Nếu dự trữ ETH của Vendor không đủ, giao dịch bị từ chối với lỗi InsufficientVendorEthBalance.
-\item Hàm withdraw gắn modifier onlyOwner để giới hạn quyền rút doanh thu ETH về duy nhất chủ sở hữu quản trị hợp đồng.
+  \item Luồng buyTokens nhận ETH trực tiếp qua payable, xác thực msg.value khác 0 và kiểm tra tồn kho token trong Vendor trước khi gọi transfer. Vì cả ETH và YourToken đều dùng hệ số 10 lũy thừa 18, phép nhân tỷ giá giữ nguyên độ chính xác ở mức wei.
+  \item Luồng sellTokens không thể tự động trích token từ ví người bán, do đó bắt buộc áp dụng mẫu ủy quyền hai bước: người dùng gọi YourToken.approve cấp hạn mức cho Vendor, sau đó gọi sellTokens để Vendor thực thi transferFrom thu hồi token và hoàn trả ETH qua call. Nếu dự trữ ETH của Vendor không đủ, giao dịch bị từ chối với lỗi InsufficientVendorEthBalance.
+  \item Hàm withdraw gắn modifier onlyOwner để giới hạn quyền rút doanh thu ETH về duy nhất chủ sở hữu quản trị hợp đồng.
 \end{itemize}
 
 Số liệu đo thực nghiệm trên Hardhat cho thấy chi phí thực thi buyTokens trung bình đạt 56,841 gas, sellTokens đạt 42,070 gas và withdraw đạt 30,296 gas trên bộ kiểm thử 13/13 ca thành công.
@@ -198,9 +246,9 @@ Challenge 3 chứng minh rủi ro của việc sử dụng dữ liệu tất đ�
 
 Vì toàn bộ ba tham số đầu vào đều công khai và không thay đổi trong cùng một giao dịch, RiggedRoll khai thác lỗ hổng theo cơ chế dự đoán trước kết hợp hoàn tác chọn lọc:
 \begin{itemize}
-\item Hàm riggedRoll kiểm tra số dư vốn cược tối thiểu 0.002 ether trong hợp đồng (nhận vốn qua hàm receive) và tái tính toán chính xác giá trị roll bằng cùng công thức keccak256.
-\item Khi kết quả dự đoán lớn hơn 5, hàm chủ động hoàn tác giao dịch bằng lỗi NotWinningRoll(roll). Nhờ tính chất nguyên tử của EVM, giao dịch thất bại không làm mất tiền cược 0.002 ether và không làm thay đổi nonce của DiceGame.
-\item Chỉ khi kết quả dự đoán nhỏ hơn hoặc bằng 5, RiggedRoll mới gọi diceGame.rollTheDice với 0.002 ether đính kèm, bảo đảm tỷ lệ thắng 100 phần trăm ở mọi lần giao dịch thành công.
+  \item Hàm riggedRoll kiểm tra số dư vốn cược tối thiểu 0.002 ether trong hợp đồng (nhận vốn qua hàm receive) và tái tính toán chính xác giá trị roll bằng cùng công thức keccak256.
+  \item Khi kết quả dự đoán lớn hơn 5, hàm chủ động hoàn tác giao dịch bằng lỗi NotWinningRoll(roll). Nhờ tính chất nguyên tử của EVM, giao dịch thất bại không làm mất tiền cược 0.002 ether và không làm thay đổi nonce của DiceGame.
+  \item Chỉ khi kết quả dự đoán nhỏ hơn hoặc bằng 5, RiggedRoll mới gọi diceGame.rollTheDice với 0.002 ether đính kèm, bảo đảm tỷ lệ thắng 100 phần trăm ở mọi lần giao dịch thành công.
 \end{itemize}
 
 Chi phí triển khai RiggedRoll đo được là 472,654 gas (1,708 bytes bytecode), thực thi một lượt riggedRoll thắng tốn 93,966 gas và rút lợi nhuận qua withdraw tốn 31,134 gas. Khi vận hành trên Sepolia, DiceGame được nạp sẵn 0.005 ETH quỹ thưởng ban đầu; người dùng chỉ cần cấp tối thiểu 0.002 ETH vào địa chỉ RiggedRoll trước khi kích hoạt hàm tấn công.
@@ -211,39 +259,38 @@ Sàn giao dịch phi tập trung DEX triển khai mô hình tạo lập thị tr
 
 Các nguyên tắc tính toán số học nguyên trong Solidity được xử lý để tránh sai số làm tròn có lợi cho kẻ tấn công:
 \begin{itemize}
-\item Công thức định giá price nhân lượng đầu vào với hệ số 997 và chia cho mẫu số gồm 1000 lần dự trữ đầu vào cộng 997 lần lượng đầu vào, thực hiện phép nhân trước phép chia để không bị triệt tiêu phần thập phân.
-\item Trong hàm ethToToken, dự trữ ETH trước giao dịch được tính bằng address(this).balance trừ đi msg.value nhằm phản ánh đúng tỷ lệ bể thanh khoản tại thời điểm trước khi cộng thêm ETH mới.
-\item Hàm deposit tính lượng token cần nạp theo tỷ lệ dự trữ hiện tại và cộng thêm 1 wei nhằm bù trừ phần làm tròn xuống của phép chia nguyên, ngăn chặn tình trạng pha loãng cổ phần thanh khoản LP.
-\item Thiết kế hiện tại chưa tích hợp tham số đầu ra tối thiểu (minOutput) để chống tấn công kẹp giữa (sandwich attack) trong mempool, đây là điểm đánh đổi cố hữu giữa độ đơn giản của AMM cơ bản và khả năng chống MEV.
+  \item Công thức định giá price nhân lượng đầu vào với hệ số 997 và chia cho mẫu số gồm 1000 lần dự trữ đầu vào cộng 997 lần lượng đầu vào, thực hiện phép nhân trước phép chia để không bị triệt tiêu phần thập phân.
+  \item Trong hàm ethToToken, dự trữ ETH trước giao dịch được tính bằng address(this).balance trừ đi msg.value nhằm phản ánh đúng tỷ lệ bể thanh khoản tại thời điểm trước khi cộng thêm ETH mới.
+  \item Hàm deposit tính lượng token cần nạp theo tỷ lệ dự trữ hiện tại và cộng thêm 1 wei nhằm bù trừ phần làm tròn xuống của phép chia nguyên, ngăn chặn tình trạng pha loãng cổ phần thanh khoản LP.
+  \item Thiết kế hiện tại chưa tích hợp tham số đầu ra tối thiểu (minOutput) để chống tấn công kẹp giữa (sandwich attack) trong mempool, đây là điểm đánh đổi cố hữu giữa độ đơn giản của AMM cơ bản và khả năng chống MEV.
 \end{itemize}
 
 \section{Challenge 5: Oracles}
 
-Challenge 5 đối chiếu ba kiến trúc oracle với mức độ phi tập trung và cơ chế bảo chứng kinh tế tăng dần, được kiểm chứng qua 81 ca kiểm thử đơn vị (14 ca cho WhitelistOracle, 32 ca cho StakingOracle và 35 ca cho OptimisticOracle).
+Challenge 5 đối chiếu ba kiến trúc oracle với mức độ phi tập trung và cơ chế bảo chứng kinh tế tăng dần, được kiểm chứng qua 81 ca kiểm thử đơn vị (14 ca cho WhitelistOracle, 32 ca cho StakingOracle và 35 ca cho OptimisticOracle). Các thông số kỹ thuật và chi phí triển khai được tổng hợp ở \cref{tab:oracles}.
 
 \begin{table}[H]
 \centering
 \caption{Thông số kỹ thuật và chi phí gas thực nghiệm ba mô hình Oracle}
-\vspace{4pt}
-\small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{2.4cm} >{\raggedleft\arraybackslash}p{2.4cm}}
+\label{tab:oracles}
+{\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{L{3.1cm} Y C{2.3cm} C{2.3cm}}
 \toprule
-\rowcolor{NavyBlue}
-\textcolor{white}{\textbf{Kiến trúc}} & \textcolor{white}{\textbf{Cơ chế cốt lõi}} & \textcolor{white}{\textbf{Deploy Gas}} & \textcolor{white}{\textbf{Bytecode}} \\
+\textbf{Kiến trúc} & \textbf{Cơ chế cốt lõi} & \textbf{Deploy Gas} & \textbf{Bytecode} \\
 \midrule
 WhitelistOracle & Lọc hạn 24 giây, tổng hợp trung vị từ SimpleOracle & 788,790 & 3,299 bytes \\
-\rowcolor{ZebraRow}
 StakingOracle & Bucket 24 block, stake 100 ORA, slash lệch trên 10 phần trăm & 1,489,796 & 6,530 bytes \\
 OptimisticOracle & Vòng đời 6 trạng thái, cọc gấp 2 lần thưởng, tranh chấp 180 giây & 1,608,529 & 6,874 bytes \\
 \bottomrule
-\end{tabularx}
+\end{tabularx}}
 \end{table}
 
 Cơ chế bảo đảm dữ liệu của từng phân hệ được thiết kế như sau:
 \begin{itemize}
-\item WhitelistOracle duy trì mảng các hợp đồng SimpleOracle bằng thao tác xóa swap-and-pop có độ phức tạp hằng số. Khi truy vấn getPrice, hệ thống loại bỏ các báo cáo có tuổi vượt quá 24 giây, sắp xếp bằng giải thuật chọn và trích xuất trung vị thông qua thư viện StatisticsUtils.
-\item StakingOracle ràng buộc trách nhiệm bằng token ORA: mỗi node ký quỹ tối thiểu 100 ORA, nhận thưởng 1 ORA cho mỗi báo cáo hợp lệ trong bucket 24 block, bị trừ 1 ORA cho mỗi bucket bỏ lỡ thông qua getEffectiveStake khi rút vốn tại exitNode (sau thời gian chờ 2 bucket), và bị cắt phạt 100 ORA (chia 10 phần trăm cho người tố cáo) nếu báo giá lệch chặt trên 10 phần trăm so với trung vị bucket đã chốt.
-\item OptimisticOracle vận hành theo mô hình giả định đúng nếu không bị phản đối: người yêu cầu gửi phần thưởng reward, người đề xuất đặt tiền cọc bằng 2 lần reward. Nếu không có tranh chấp sau cửa sổ 180 giây, người đề xuất nhận tổng cộng 3 lần reward; nếu có phản đối kèm tiền cọc đối ứng, hợp đồng Decider phân xử kết quả cuối cùng để phân định người thắng nhận phần thưởng và tiền cọc.
+  \item WhitelistOracle duy trì mảng các hợp đồng SimpleOracle bằng thao tác xóa swap-and-pop có độ phức tạp hằng số. Khi truy vấn getPrice, hệ thống loại bỏ các báo cáo có tuổi vượt quá 24 giây, sắp xếp bằng giải thuật chọn và trích xuất trung vị thông qua thư viện StatisticsUtils.
+  \item StakingOracle ràng buộc trách nhiệm bằng token ORA: mỗi node ký quỹ tối thiểu 100 ORA, nhận thưởng 1 ORA cho mỗi báo cáo hợp lệ trong bucket 24 block, bị trừ 1 ORA cho mỗi bucket bỏ lỡ thông qua getEffectiveStake khi rút vốn tại exitNode (sau thời gian chờ 2 bucket), và bị cắt phạt 100 ORA (chia 10 phần trăm cho người tố cáo) nếu báo giá lệch chặt trên 10 phần trăm so với trung vị bucket đã chốt.
+  \item OptimisticOracle vận hành theo mô hình giả định đúng nếu không bị phản đối: người yêu cầu gửi phần thưởng reward, người đề xuất đặt tiền cọc bằng 2 lần reward. Nếu không có tranh chấp sau cửa sổ 180 giây, người đề xuất nhận tổng cộng 3 lần reward; nếu có phản đối kèm tiền cọc đối ứng, hợp đồng Decider phân xử kết quả cuối cùng để phân định người thắng nhận phần thưởng và tiền cọc.
 \end{itemize}
 
 \end{document}
