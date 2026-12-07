@@ -161,11 +161,9 @@
 \section{Tổng quan kết quả thực nghiệm và minh chứng}
 \label{sec:overview}
 
-Sáu bài thực hành từ Challenge 0 đến Challenge 5 của bộ bài tập SpeedRunEthereum đã được hoàn thiện trên nền tảng Scaffold-ETH 2 (create-eth phiên bản 2.0.23, Hardhat, Solidity và Next.js App Router). Toàn bộ 130 ca kiểm thử đơn vị cục bộ đều đạt kết quả thành công, toàn bộ smart contract đã được triển khai và verify mã nguồn trên Sepolia Etherscan, đồng thời các ứng dụng giao diện tương ứng đã được xuất bản lên Vercel.
+Chuỗi sáu bài thực hành SpeedRunEthereum (C0--C5) hiện thực các mẫu thiết kế hợp đồng thông minh cốt lõi trên Ethereum, từ quản lý tài sản chuẩn ERC-721 và ERC-20, điều phối trạng thái gọi vốn theo thời gian, khai thác lỗ hổng ngẫu nhiên tất định, tạo lập thị trường tự động theo tích hằng số đến ba kiến trúc oracle (Whitelist, Staking và Optimistic). Toàn bộ hợp đồng đã được kiểm thử trên Hardhat, triển khai kèm xác minh mã nguồn trên Sepolia Etherscan và kết nối với giao diện Next.js trên Vercel; mã nguồn lưu trữ tập trung tại \url{https://github.com/nguyenhoclaptrinh/speedrunethereum-challenges}.
 
-Mã nguồn đầy đủ của sáu bài thực hành, lịch sử triển khai và tài liệu phân tích kỹ thuật chi tiết được lưu trữ tại một repository GitHub duy nhất: \url{https://github.com/nguyenhoclaptrinh/speedrunethereum-challenges}.
-
-Trong quá trình chuẩn hóa chuỗi công cụ biên dịch, hai vấn đề phụ thuộc gói đã được xử lý thực nghiệm. Thứ nhất, phiên bản hardhat-deploy tự động nâng lên 2.4.0 phát sinh xung đột HHE202 với rocketh 0.19.20, được khắc phục bằng cách ghim hardhat-deploy về phiên bản 2.0.30. Thứ hai, khi triển khai độc lập thư mục Next.js lên Vercel, trình quản lý gói không đọc trường resolutions ở thư mục gốc, dẫn đến lỗi biên dịch từ gói @coinbase/cdp-sdk; việc ghim phiên bản 1.52.0 trực tiếp trong package.json cục bộ của Next.js đã giải quyết dứt điểm lỗi này.
+Danh sách đường dẫn hợp đồng testnet cùng giao diện tương ứng được tổng hợp trong \cref{tab:deployments}, kèm minh chứng nộp bài ở \cref{fig:submission}.
 
 \begin{table}[H]
 \centering
