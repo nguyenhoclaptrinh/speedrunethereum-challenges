@@ -1,67 +1,62 @@
-# Writeup: Challenge Dice Game - SpeedRunEthereum
+# Writeup: Challenge 3 - Dice Game (SpeedRunEthereum)
 
 ## 1. Thông tin chung
 
-- Challenge: Dice Game trên SpeedRunEthereum (`challenge-dice-game`)
-- Framework: Hardhat, Scaffold-ETH 2 (`create-eth@2.0.23`)
-- Môi trường: WSL Ubuntu (Linux), Node v22.22.1, Yarn 4.13.0, Git 2.53.0
-- Contract: `DiceGame` (có sẵn) và `RiggedRoll` (tự cài đặt, kế thừa `Ownable`)
-- Frontend: Next.js App Router, trang `/dice`
+- Challenge: `challenge-dice-game` (`create-eth@2.0.23`, Hardhat + Next.js App Router)
+- Môi trường: WSL Ubuntu (Node `v22.22.1`, Yarn `4.13.0`, `hardhat-deploy@2.0.30`, `solc 0.8.30`)
+- Hợp đồng: `DiceGame.sol` (mục tiêu bị khai thác) và `RiggedRoll.sol` (hợp đồng tấn công kế thừa `Ownable`)
 
-## 2. Kết quả nộp bài
+## 2. Kết quả triển khai
 
-- URL đã triển khai: https://challenge-dice-game-beta-three.vercel.app
-- URL hợp đồng testnet (`RiggedRoll`): https://sepolia.etherscan.io/address/0x9a8763b91c436cbf75db2de679e99b9763e0d8f7
-- URL hợp đồng `DiceGame`: https://sepolia.etherscan.io/address/0x3e73f6b3d781790ef0050347fe11653f4d69f909
+- Frontend Vercel: https://challenge-dice-game-beta-three.vercel.app
+- Testnet contract URL (`RiggedRoll`): https://sepolia.etherscan.io/address/0x9a8763b91c436cbf75db2de679e99b9763e0d8f7
+- Testnet contract URL (`DiceGame`): https://sepolia.etherscan.io/address/0x3e73f6b3d781790ef0050347fe11653f4d69f909
 
-## 3. Tổng quan giải pháp
+## 3. Phân tích lỗ hổng và cơ chế khai thác
 
-`DiceGame.rollTheDice()` tính kết quả ngẫu nhiên giả từ `keccak256(abi.encodePacked(blockhash(block.number - 1), address(this), nonce)) % 16` và trao thưởng khi `roll <= 5`. Vì toàn bộ dữ liệu đầu vào đều công khai và có thể tính trong cùng block giao dịch, `RiggedRoll` tính trước `roll` với cùng công thức rồi mới gọi `diceGame.rollTheDice{ value: 0.002 ether }()` khi chắc chắn thắng (`roll <= 5`); nếu `roll > 5`, hàm revert `NotWinningRoll(roll)`.
+### 3.1. Nguyên nhân lỗ hổng trong `DiceGame.sol`
 
-## 4. Quá trình làm theo checkpoint
+Hàm `DiceGame.rollTheDice()` yêu cầu mức cược tối thiểu `0.002 ether`, tính giá trị xúc xắc trong khoảng `0..15` bằng công thức:
 
-### Checkpoint 0: Environment
-
-Khởi tạo project bằng `npx create-eth@2.0.23 -e challenge-dice-game challenge-dice-game -s hardhat`. Ghim `hardhat-deploy@2.0.30` để tương thích `rocketh@0.19.20`.
-
-### Checkpoint 1: Receiving ETH
-
-Thêm `receive() external payable {}` vào `RiggedRoll` để hợp đồng nhận được ETH vốn cược và tiền thưởng từ `DiceGame`.
-
-### Checkpoint 2: Predicting Randomness
-
-`riggedRoll()` kiểm tra số dư `>= 0.002 ether` (revert `NotEnoughETH`), tính `prevHash = blockhash(block.number - 1)`, băm cùng `address(diceGame)` và `diceGame.nonce()`, lấy `% 16`. Nếu `roll > 5` thì revert `NotWinningRoll(roll)`, ngược lại gọi `diceGame.rollTheDice{ value: 0.002 ether }()`.
-
-### Checkpoint 3: Withdrawing Funds
-
-`withdraw(address _addr, uint256 _amount)` gắn `onlyOwner`, kiểm tra `_amount <= address(this).balance` (revert `InsufficientBalance`) và chuyển ETH qua `call` (revert `EthTransferFailed` nếu thất bại).
-
-Kết quả `yarn test`:
-
-```
-  🚩 Challenge: 🎲 Dice Game
-    Checkpoint1: Receiving ETH
-      ✔ Checkpoint1: Should accept ETH transfers
-    Checkpoint2: 🔑 Rigged Contract
-      ✔ Checkpoint2: Should deploy contracts
-      ✔ Checkpoint2: Should revert if balance is less than 0.002 ethers
-      ✔ Checkpoint2: Should transfer sufficient eth to RiggedRoll
-      ✔ Checkpoint2: Should call diceGame.rollTheDice for a roll <= 5
-      ✔ Checkpoint2: Should not call diceGame.rollTheDice for a roll > 5
-    Checkpoint3: 💵 Where's my money?!?
-      ✔ Checkpoint3: Should withdraw funds
-      ✔ Checkpoint3: Should revert withdraw when amount exceeds contract balance
-
-  8 passing (2s)
+```solidity
+bytes32 prevHash = blockhash(block.number - 1);
+bytes32 hash = keccak256(abi.encodePacked(prevHash, address(this), nonce));
+uint256 roll = uint256(hash) % 16;
 ```
 
-### Deploy, Verify và Ship Frontend
+Người chơi chỉ thắng toàn bộ `prize` khi `roll <= 5` (xác suất 6/16 = 37.5%). Tuy nhiên, cả ba tham số đầu vào (`blockhash(block.number - 1)`, `address(diceGame)` và `diceGame.nonce()`) đều công khai on-chain và **bất biến trong suốt quá trình thực thi một giao dịch**.
 
-- Deploy Sepolia:
-  - `DiceGame`: `0x3e73f6b3d781790ef0050347fe11653f4d69f909` (tx `0x3092ebda1421912a04e8f360983ff07dab3656398e7ec8a248e2bde35bd292b1`, nạp khởi tạo 0.005 ETH)
-  - `RiggedRoll`: `0x9a8763b91c436cbf75db2de679e99b9763e0d8f7` (tx `0x2d7a7cb0d01be09ce46bd93c8b4d7e218222dbd5e7c031c21e82fb3e8350893a`)
-- `packages/nextjs/scaffold.config.ts` trỏ `targetNetworks: [chains.sepolia]`; bổ sung `"resolutions": { "@coinbase/cdp-sdk": "1.52.0" }` vào `packages/nextjs/package.json` và ship Vercel tại https://challenge-dice-game-beta-three.vercel.app.
+### 3.2. Thiết kế `RiggedRoll.sol`
 
-## 5. Kiểm chứng
+1. **Tiếp nhận vốn cược và tiền thưởng (`receive()`):**
+   `receive() external payable {}` cho phép `RiggedRoll` nhận ETH cấp vốn ban đầu cũng như nhận tiền thưởng `prize` do `DiceGame` gửi về qua `msg.sender.call{ value: amount }("")`.
 
-`yarn test` pass 8/8; frontend production trên Vercel build thành công và trỏ đúng `chains.sepolia`.
+2. **Dự đoán trước và hoàn tác chọn lọc (`riggedRoll()`):**
+   - Kiểm tra `address(this).balance >= 0.002 ether` (revert `NotEnoughETH(ROLL_AMOUNT, address(this).balance)` nếu thiếu vốn).
+   - Tính lại chính xác `roll` với `prevHash = blockhash(block.number - 1)`, `address(diceGame)` và `diceGame.nonce()`.
+   - Nếu `roll > 5`: chủ động `revert NotWinningRoll(roll);` — giao dịch bị hoàn tác nguyên tử, không chuyển `0.002 ether` cho `DiceGame` và không làm tăng `nonce`.
+   - Nếu `roll <= 5`: gọi `diceGame.rollTheDice{ value: 0.002 ether }()`, đảm bảo 100% các giao dịch thực thi thành công đều trúng thưởng.
+
+3. **Rút lợi nhuận (`withdraw(address _addr, uint256 _amount)`):**
+   Gắn modifier `onlyOwner`, kiểm tra `_amount <= address(this).balance` (`InsufficientBalance(_amount, address(this).balance)`) và chuyển ETH qua `call` (`EthTransferFailed`).
+
+### 3.3. Lưu ý vận hành trên Sepolia
+
+Trong script `00_deploy_diceGame.ts`, `DiceGame` được nạp `0.005 ether` tiền thưởng ban đầu. Để gọi `riggedRoll()` trực tiếp trên giao diện Sepolia, cần gửi tối thiểu `0.002 ether` vào địa chỉ `RiggedRoll` (`0x9a8763b91c436cbf75db2de679e99b9763e0d8f7`); nếu block hiện tại cho `roll > 5`, giao dịch sẽ revert `NotWinningRoll` như thiết kế.
+
+## 4. Số liệu thực nghiệm (Unit Tests & Gas)
+
+Kết quả `yarn test` đạt **8/8** ca kiểm thử qua 3 checkpoint (`Checkpoint1` nhận ETH, `Checkpoint2` dự đoán thắng/revert khi thua, `Checkpoint3` rút tiền và kiểm tra vượt số dư):
+
+| Hợp đồng / Hàm | Gas thực đo | Bytecode Size | Ghi chú |
+| :--- | ---: | ---: | :--- |
+| `DiceGame` (Deployment) | 316,880 | 1,190 bytes | Khởi tạo `prize = 10%` số dư |
+| `RiggedRoll` (Deployment) | 472,654 | 1,708 bytes | Tham chiếu `DiceGame` + `Ownable` |
+| `RiggedRoll.riggedRoll` | 93,966 | — | Trường hợp thắng (`roll <= 5`) và gọi `rollTheDice` |
+| `RiggedRoll.withdraw` | 31,134 | — | Chỉ `owner()` rút được ETH |
+
+## 5. Kiểm chứng triển khai Sepolia
+
+- Transaction deploy `DiceGame`: `0x3092ebda1421912a04e8f360983ff07dab3656398e7ec8a248e2bde35bd292b1` (nạp `0.005 ETH` qua tx `0x7908b98821731cc9100e424fc9a585820542a6e1bee0c33d039b4f185412c916`).
+- Transaction deploy `RiggedRoll`: `0x2d7a7cb0d01be09ce46bd93c8b4d7e218222dbd5e7c031c21e82fb3e8350893a`.
+- Frontend Next.js cấu hình `targetNetworks: [chains.sepolia]` và đã deploy production trên Vercel.

@@ -1,82 +1,54 @@
-# Writeup: Challenge Crowdfunding App - SpeedRunEthereum
+# Writeup: Challenge 1 - Crowdfunding App (SpeedRunEthereum)
 
 ## 1. Thông tin chung
 
-- Challenge: Crowdfunding App trên SpeedRunEthereum (`challenge-crowdfunding`)
-- Framework: Hardhat, Scaffold-ETH 2 (`create-eth@2.0.23`)
-- Môi trường: WSL Ubuntu (Linux), Node v22.22.1, Yarn 4.13.0, Git 2.53.0
-- Contract: `FundingRecipient` (có sẵn) và `CrowdFund` (tự cài đặt)
-- Frontend: Next.js App Router, trang `/crowdfund` và `/contributions`
+- Challenge: `challenge-crowdfunding` (`create-eth@2.0.23`, Hardhat + Next.js App Router)
+- Môi trường: WSL Ubuntu (Node `v22.22.1`, Yarn `4.13.0`, `hardhat-deploy@2.0.30`, `solc 0.8.20`)
+- Hợp đồng: `CrowdFund.sol` (tự cài đặt) và `FundingRecipient.sol` (có sẵn)
 
-## 2. Kết quả nộp bài
+## 2. Kết quả triển khai
 
-- URL đã triển khai: https://nextjs-nu-eight-77.vercel.app
-- URL hợp đồng testnet (`CrowdFund`): https://sepolia.etherscan.io/address/0xf0202d735a7b7796b9bdc8ecb347aaf563396d5c
-- URL hợp đồng `FundingRecipient`: https://sepolia.etherscan.io/address/0xa8aada9ef20b75189110dd1f156f55aca9592325
+- Frontend Vercel: https://nextjs-nu-eight-77.vercel.app
+- Testnet contract URL (`CrowdFund`): https://sepolia.etherscan.io/address/0xf0202d735a7b7796b9bdc8ecb347aaf563396d5c
+- Testnet contract URL (`FundingRecipient`): https://sepolia.etherscan.io/address/0xa8aada9ef20b75189110dd1f156f55aca9592325
 
-## 3. Tổng quan giải pháp
+## 3. Phân tích kiến trúc và cơ chế bảo mật
 
-`CrowdFund` nhận ETH góp vốn từ nhiều người dùng với ngưỡng mục tiêu `threshold = 1 ether` và thời hạn `deadline = block.timestamp + 30 seconds`.
+### 3.1. State Machine và điều kiện biên
 
-- Nếu tổng số dư đạt `>= threshold` sau khi qua `deadline`, bất kỳ ai gọi `execute()` sẽ chuyển toàn bộ ETH sang `FundingRecipient.complete()`.
-- Nếu không đạt `threshold` sau `deadline`, `execute()` mở cờ `openToWithdraw = true`, cho phép từng contributor gọi `withdraw()` rút lại đúng số dư `balances[msg.sender]` theo mẫu Checks-Effects-Interactions.
+`CrowdFund` vận hành theo mô hình gọi vốn có ngưỡng (`threshold = 1 ether`) và thời hạn (`deadline = block.timestamp + 30 seconds`):
 
-## 4. Quá trình làm theo checkpoint
+1. **Giai đoạn góp vốn (`block.timestamp < deadline`):**
+   - `contribute()` cộng dồn `balances[msg.sender] += msg.value` và phát `Contribution(msg.sender, msg.value)`.
+   - `receive() external payable` chuyển tiếp trực tiếp tới `contribute()` để giao dịch gửi ETH thuần vào địa chỉ hợp đồng vẫn được ghi nhận số dư thay vì bị kẹt ngoài sổ cái `balances`.
+   - `timeLeft()` trả `deadline - block.timestamp` khi còn hạn và `0` khi `block.timestamp >= deadline`, tránh phép trừ underflow.
 
-### Checkpoint 0: Environment
+2. **Giai đoạn kết thúc (`block.timestamp >= deadline`):**
+   - `execute()` được bảo vệ bởi modifier `notCompleted` (kiểm tra `fundingRecipient.completed()`, revert `AlreadyCompleted()` nếu đã hoàn tất).
+   - Nếu gọi trước hạn, `execute()` revert `TooEarly(deadline, block.timestamp)`.
+   - Nếu `address(this).balance >= threshold`, toàn bộ số dư được chuyển sang `fundingRecipient.complete{ value: address(this).balance }()`, khóa vĩnh viễn đường rút tiền.
+   - Ngược lại, `openToWithdraw` được bật lên `true` để mở luồng hoàn tiền.
 
-Khởi tạo project bằng `npx create-eth@2.0.23 -e challenge-crowdfunding challenge-crowdfunding -s hardhat`. Ghim `hardhat-deploy@2.0.30` để tương thích với `rocketh@0.19.20`.
+### 3.2. Phòng chống Reentrancy trong `withdraw()`
 
-### Checkpoint 1: Contributing
+Hàm `withdraw()` tuân thủ chặt mẫu **Checks-Effects-Interactions**:
+1. **Checks:** Kiểm tra `notCompleted` và `if (!openToWithdraw) revert NotOpenToWithdraw();`.
+2. **Effects:** Đọc `uint256 amount = balances[msg.sender];` và đặt `balances[msg.sender] = 0;` **trước** khi tương tác ngoại vi.
+3. **Interactions:** Gửi ETH qua `(bool sent, ) = payable(msg.sender).call{ value: amount }("");` và revert `EthTransferFailed(msg.sender, amount)` nếu thất bại. Việc xóa `balances[msg.sender]` trước `call` triệt tiêu hoàn toàn khả năng gọi lồng `withdraw()` rút vượt số dư đóng góp.
 
-Hàm `contribute()` cộng dồn `balances[msg.sender] += msg.value` và phát event `Contribution(msg.sender, msg.value)`.
+## 4. Số liệu thực nghiệm (Unit Tests & Gas)
 
-### Checkpoint 2: Withdrawing Funds
+Kết quả chạy `yarn test` đạt **13/13** ca kiểm thử qua 4 checkpoint (`Checkpoint1` góp vốn, `Checkpoint2` hoàn tiền và chống rút hai lần, `Checkpoint3` state machine/deadline, `Checkpoint4` `receive()`):
 
-Hàm `withdraw()` gắn modifier `notCompleted`, kiểm tra `openToWithdraw` (revert `NotOpenToWithdraw()` nếu chưa mở), đặt `balances[msg.sender] = 0` trước khi chuyển ETH qua `call` (revert `EthTransferFailed` nếu thất bại).
+| Hàm / Hạng mục | Min Gas | Avg Gas | Max Gas | Ghi chú |
+| :--- | ---: | ---: | ---: | :--- |
+| `contribute` | 27,865 | 43,410 | 44,965 | Lần đầu ghi storage slot mới tốn gas cao hơn |
+| `execute` | 52,865 | 55,506 | 58,146 | Bao gồm nhánh `complete()` và nhánh mở `openToWithdraw` |
+| `withdraw` | 33,171 | 36,696 | 37,871 | Xóa `balances[msg.sender]` hoàn lại gas refund |
+| `Deployment` (`CrowdFund`) | 399,170 | 399,181 | 399,182 | Bytecode size: 1,381 bytes |
 
-### Checkpoint 3: State Machine và Timing
+## 5. Kiểm chứng triển khai Sepolia
 
-`timeLeft()` trả `0` khi `block.timestamp >= deadline`, ngược lại trả `deadline - block.timestamp`. `execute()` revert `TooEarly` nếu chưa qua `deadline`, và gắn `notCompleted` để chặn gọi lại sau khi đã hoàn tất.
-
-### Checkpoint 4: Receive Function
-
-`receive() external payable` gọi thẳng `contribute()` để người dùng gửi ETH trực tiếp tới địa chỉ contract vẫn được ghi nhận số dư và phát event.
-
-Kết quả `yarn test`:
-
-```
-  🚩 Challenge: 📣 Crowdfunding App
-    CrowdFund
-      Checkpoint 1: 🤝 Contributing 💵
-        ✔ Checkpoint1: balances should go up when you contribute()
-        ✔ Checkpoint1: should emit a Contribution event with contributor + amount
-        ✔ Checkpoint1: should accumulate multiple contributions from the same user
-        ✔ Checkpoint1: should track balances independently per contributor
-        ✔ Checkpoint1: contract ETH balance should increase when someone contributes
-      Checkpoint 2: 📤 Withdrawing Funds
-        ✔ Checkpoint2: withdraw should revert with NotOpenToWithdraw() when withdrawals are not open
-        ✔ Checkpoint2: withdraw should send your full balance and zero-out your recorded balance
-        ✔ Checkpoint2: withdrawing twice should not let you withdraw more than you contributed
-      Checkpoint 3: 🔬 State Machine / Timing ⏱
-        ✔ Checkpoint3: execute() should revert with TooEarly() if called before the deadline
-        ✔ Checkpoint3: timeLeft should decrease as time moves forward (until it hits 0)
-        ✔ Checkpoint3: if enough is contributed and time has passed, execute() should complete()
-        ✔ Checkpoint3: if not enough is contributed and time has passed, execute() should enable withdraw
-      Checkpoint 4: 💵 Receive Function / UX 🙎
-        ✔ Checkpoint4: sending ETH directly to the contract should behave like contribute()
-
-  13 passing (3s)
-```
-
-### Deploy, Verify và Ship Frontend
-
-- Deploy Sepolia:
-  - `FundingRecipient`: `0xa8aada9ef20b75189110dd1f156f55aca9592325` (tx `0x44ba99864c1650e585eaaca2a82ade161aa05e2d63f9f51e9cae1d89bbe517d0`)
-  - `CrowdFund`: `0xf0202d735a7b7796b9bdc8ecb347aaf563396d5c` (tx `0x2812c9e16cc3dfbb8edcb30c06fb060210e0aac9434f9ed805f24fb08a3ba9ee`)
-- `yarn verify --network sepolia`: cả `CrowdFund` và `FundingRecipient` đều đã verify trên Sepolia Etherscan.
-- `packages/nextjs/scaffold.config.ts` trỏ `targetNetworks: [chains.sepolia]`; bổ sung `"resolutions": { "@coinbase/cdp-sdk": "1.52.0" }` vào `packages/nextjs/package.json` và ship Vercel tại https://nextjs-nu-eight-77.vercel.app.
-
-## 5. Kiểm chứng
-
-`yarn test` pass 13/13; hai contract đã verify trên Sepolia Etherscan; frontend production trên Vercel build thành công và trỏ đúng `chains.sepolia`.
+- Transaction deploy `FundingRecipient`: `0x44ba99864c1650e585eaaca2a82ade161aa05e2d63f9f51e9cae1d89bbe517d0` (đã verify trên Etherscan).
+- Transaction deploy `CrowdFund`: `0x2812c9e16cc3dfbb8edcb30c06fb060210e0aac9434f9ed805f24fb08a3ba9ee` (đã verify trên Etherscan).
+- Frontend Next.js cấu hình `targetNetworks: [chains.sepolia]`, bổ sung `"resolutions": { "@coinbase/cdp-sdk": "1.52.0" }` trong `packages/nextjs/package.json` và biên dịch thành công trên Vercel.
