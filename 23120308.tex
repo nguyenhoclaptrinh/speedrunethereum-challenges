@@ -1,8 +1,10 @@
 \documentclass[oneside,a4paper,12pt]{article}
 
-\usepackage{fontspec}
-\setmainfont{Times New Roman}
-\setmonofont{Consolas}
+
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
 
 \usepackage[
   top=20mm,
@@ -161,9 +163,7 @@
 \section{Tổng quan kết quả thực nghiệm và minh chứng}
 \label{sec:overview}
 
-Chuỗi sáu bài thực hành SpeedRunEthereum (C0--C5) hiện thực các mẫu thiết kế hợp đồng thông minh cốt lõi trên Ethereum, từ quản lý tài sản chuẩn ERC-721 và ERC-20, điều phối trạng thái gọi vốn theo thời gian, khai thác lỗ hổng ngẫu nhiên tất định, tạo lập thị trường tự động theo tích hằng số đến ba kiến trúc oracle (Whitelist, Staking và Optimistic). Toàn bộ hợp đồng đã được kiểm thử trên Hardhat, triển khai kèm xác minh mã nguồn trên Sepolia Etherscan và kết nối với giao diện Next.js trên Vercel; mã nguồn lưu trữ tập trung tại \url{https://github.com/nguyenhoclaptrinh/speedrunethereum-challenges}.
-
-Danh sách đường dẫn hợp đồng testnet cùng giao diện tương ứng được tổng hợp trong \cref{tab:deployments}, kèm minh chứng nộp bài ở \cref{fig:submission}.
+Sáu bài thực hành SpeedRunEthereum (C0--C5) hiện thực các mẫu hợp đồng thông minh trên Ethereum gồm chuẩn tài sản ERC-721 và ERC-20, gọi vốn theo thời hạn, khai thác ngẫu nhiên tất định, tạo lập thị trường tự động theo tích hằng số và ba kiến trúc oracle. Các hợp đồng đều đã kiểm thử trên Hardhat, xác minh mã nguồn trên Sepolia Etherscan và kết nối với giao diện Next.js trên Vercel. Mã nguồn lưu trữ tại \url{https://github.com/nguyenhoclaptrinh/speedrunethereum-challenges}, với các đường dẫn triển khai ở \cref{tab:deployments} và ảnh chụp kết quả nộp bài ở \cref{fig:submission}.
 
 \begin{table}[H]
 \centering
@@ -185,8 +185,6 @@ C5: Oracles & \url{https://sepolia.etherscan.io/address/0x4e57fe4b674bfabfdfa144
 \end{tabularx}}
 \end{table}
 
-Minh chứng nộp bài tổng hợp cho toàn bộ các challenge được thể hiện ở \cref{fig:submission}.
-
 \begin{figure}[H]
 \centering
 \fboxsep=2pt
@@ -197,25 +195,15 @@ Minh chứng nộp bài tổng hợp cho toàn bộ các challenge được th�
 
 \section{Challenge 0: Tokenization (ERC-721)}
 
-Hợp đồng YourCollectible cài đặt chuẩn tài sản không thể thay thế ERC-721 kết hợp hai phần mở rộng ERC721Enumerable và ERC721URIStorage, cho phép đúc NFT gắn siêu dữ liệu IPFS và liệt kê danh sách sở hữu theo chỉ số. Thiết kế cố ý không đặt giới hạn quyền truy cập ở hàm mintItem nhằm cho phép bất kỳ ví kết nối nào trên giao diện đều có thể thử nghiệm quy trình đúc và chuyển nhượng tài sản.
+Hợp đồng YourCollectible kế thừa ERC721Enumerable và ERC721URIStorage, lưu siêu dữ liệu NFT dưới dạng tokenURI trỏ về IPFS thông qua route API của Next.js. Hàm mintItem tăng bộ đếm tokenIdCounter theo thứ tự đơn điệu và phát sự kiện Transfer khi đúc hoặc chuyển nhượng, không đặt giới hạn quyền gọi để mọi ví kết nối trên giao diện đều có thể tạo NFT thử nghiệm.
 
-Cơ chế truy vết và chuyển quyền sở hữu vận hành dựa trên các bất biến sau:
-\begin{itemize}
-  \item Mỗi lần gọi mintItem tăng bộ đếm tokenIdCounter theo thứ tự đơn điệu, gán quyền sở hữu nguyên tử cho địa chỉ nhận và lưu chuỗi tokenURI trỏ về đối tượng JSON trên IPFS thông qua route API của Next.js.
-  \item Nghiệp vụ chuyển nhượng sử dụng transferFrom kết hợp cơ chế ủy quyền approve hoặc setApprovalForAll; mọi thay đổi quyền sở hữu đều phát sự kiện Transfer để trang lịch sử giao dịch đồng bộ trạng thái.
-  \item Các hàm duyệt tập hợp như balanceOf và tokenOfOwnerByIndex hoạt động trực tiếp trên cấu trúc chỉ mục của ERC721Enumerable, giúp truy xuất danh mục NFT theo từng địa chỉ ví mà không cần bộ lập chỉ mục ngoài chuỗi.
-\end{itemize}
+Khi người dùng chuyển token bằng transferFrom sau bước ủy quyền approve hoặc setApprovalForAll, ERC721Enumerable cập nhật chỉ mục sở hữu ngay trong cùng giao dịch. Giao diện đọc các sự kiện Transfer qua useScaffoldEventHistory, đồng thời dùng balanceOf và tokenOfOwnerByIndex để liệt kê NFT của từng ví mà không cần dịch vụ lập chỉ mục ngoài chuỗi.
 
 \section{Challenge 1: Crowdfunding App}
 
-Hợp đồng CrowdFund điều phối gọi vốn cộng đồng bằng ETH với ngưỡng mục tiêu 1 ether và thời hạn 30 giây kể từ lúc triển khai, liên kết trực tiếp với hợp đồng nhận quỹ FundingRecipient. Hệ thống phân tách rạch ròi hai pha thời gian thông qua hàm execute và cờ trạng thái openToWithdraw nhằm loại bỏ xung đột giữa giải ngân thành công và hoàn tiền thất bại.
+Hợp đồng CrowdFund gom ETH từ nhiều người dùng với ngưỡng mục tiêu 1 ether và thời hạn 30 giây kể từ lúc triển khai, kết nối với hợp đồng nhận quỹ FundingRecipient. Hàm receive chuyển tiếp giao dịch gửi ETH thuần vào contribute để cập nhật ánh xạ balances, tránh tình trạng ETH gửi thẳng vào hợp đồng không được ghi nhận.
 
-Về mặt an toàn hợp đồng thông minh, CrowdFund áp dụng ba lớp bảo vệ:
-\begin{itemize}
-  \item Ngăn chặn reentrancy: hàm withdraw tuân thủ trình tự Checks-Effects-Interactions, kiểm tra openToWithdraw rồi xóa balances[msg.sender] về 0 trước khi gọi lệnh chuyển ETH bằng call. Nhờ đó, hợp đồng nhận không thể thực hiện lệnh gọi lồng để rút vượt số dư đã đóng góp.
-  \item Bảo vệ trạng thái kết thúc: modifier notCompleted truy vấn FundingRecipient.completed() ở cả execute lẫn withdraw, ngăn chặn mọi thay đổi trạng thái sau khi chiến dịch đã giải ngân thành công.
-  \item Xử lý giao dịch gửi ETH thuần: hàm receive chuyển tiếp trực tiếp về contribute để bảo đảm người dùng gửi ETH thẳng vào địa chỉ hợp đồng vẫn được ghi nhận vào ánh xạ balances thay vì bị kẹt vĩnh viễn trong hợp đồng.
-\end{itemize}
+Sau khi qua deadline, hàm execute kiểm tra số dư hợp đồng dưới sự bảo vệ của modifier notCompleted: nếu đạt từ 1 ether trở lên, quỹ được chuyển sang FundingRecipient.complete; nếu chưa đạt, cờ openToWithdraw chuyển sang true để mở luồng hoàn tiền. Hàm withdraw kiểm tra openToWithdraw và đặt balances[msg.sender] về 0 trước khi gọi call gửi ETH, tuân thủ trình tự Checks-Effects-Interactions nhằm chặn reentrancy.
 
 \begin{lstlisting}[language=bash]
 CrowdFund gas profile (13 passing):
@@ -227,45 +215,29 @@ CrowdFund gas profile (13 passing):
 
 \section{Challenge 2: Token Vendor}
 
-Hệ thống Token Vendor kết hợp hợp đồng YourToken (chuẩn ERC-20, tổng cung 1000 token với 18 chữ số thập phân) và hợp đồng trung gian Vendor kế thừa Ownable, duy trì tỷ giá cố định 100 token cho mỗi ETH. Trong kịch bản triển khai, toàn bộ nguồn cung ban đầu được chuyển cho Vendor để làm tồn kho thanh khoản hai chiều.
+Hệ thống gồm hợp đồng YourToken (chuẩn ERC-20, mint 1000 token với 18 chữ số thập phân trong constructor) và hợp đồng Vendor kế thừa Ownable, giao dịch theo tỷ giá cố định 100 token mỗi ETH. Khi triển khai, script cấp lượng token tồn kho ban đầu cho Vendor để phục vụ mua bán hai chiều.
 
-Điểm trọng tâm của bài toán là sự bất đối xứng giữa luồng mua bằng ETH và luồng bán lại token ERC-20:
-\begin{itemize}
-  \item Luồng buyTokens nhận ETH trực tiếp qua payable, xác thực msg.value khác 0 và kiểm tra tồn kho token trong Vendor trước khi gọi transfer. Vì cả ETH và YourToken đều dùng hệ số 10 lũy thừa 18, phép nhân tỷ giá giữ nguyên độ chính xác ở mức wei.
-  \item Luồng sellTokens không thể tự động trích token từ ví người bán, do đó bắt buộc áp dụng mẫu ủy quyền hai bước: người dùng gọi YourToken.approve cấp hạn mức cho Vendor, sau đó gọi sellTokens để Vendor thực thi transferFrom thu hồi token và hoàn trả ETH qua call. Nếu dự trữ ETH của Vendor không đủ, giao dịch bị từ chối với lỗi InsufficientVendorEthBalance.
-  \item Hàm withdraw gắn modifier onlyOwner để giới hạn quyền rút doanh thu ETH về duy nhất chủ sở hữu quản trị hợp đồng.
-\end{itemize}
+Ở chiều mua, buyTokens nhận ETH qua payable, loại bỏ giao dịch 0 ETH bằng InvalidEthAmount, kiểm tra tồn kho token của Vendor và chuyển token theo công thức nhân trực tiếp ở đơn vị wei. Ở chiều bán lại, do Vendor không thể tự rút ERC-20 từ ví người dùng, người bán phải gọi YourToken.approve cấp hạn mức trước khi gọi sellTokens để Vendor thực thi transferFrom và trả ETH qua call, hoặc hoàn tác bằng InsufficientVendorEthBalance nếu hợp đồng thiếu ETH. Quyền rút doanh thu ETH ở hàm withdraw giới hạn cho chủ sở hữu qua onlyOwner.
 
-Số liệu đo thực nghiệm trên Hardhat cho thấy chi phí thực thi buyTokens trung bình đạt 56,841 gas, sellTokens đạt 42,070 gas và withdraw đạt 30,296 gas trên bộ kiểm thử 13/13 ca thành công.
+Trên bộ kiểm thử 13 ca, chi phí thực thi buyTokens đạt 56,841 gas, sellTokens đạt 42,070 gas và withdraw đạt 30,296 gas.
 
 \section{Challenge 3: Dice Game}
 
-Challenge 3 chứng minh rủi ro của việc sử dụng dữ liệu tất định trên blockchain làm nguồn sinh số ngẫu nhiên thông qua hợp đồng tấn công RiggedRoll khai thác lỗ hổng trong DiceGame. Trong DiceGame, hàm rollTheDice yêu cầu mức cược tối thiểu 0.002 ether, tính kết quả roll từ 0 đến 15 bằng hàm băm keccak256 trên bộ ba tham số gồm blockhash của block liền trước, địa chỉ hợp đồng DiceGame và biến đếm nonce, rồi trao quỹ thưởng prize khi roll nhỏ hơn hoặc bằng 5.
+Hàm rollTheDice trong DiceGame yêu cầu mức cược tối thiểu 0.002 ether, tính kết quả roll từ 0 đến 15 bằng keccak256 trên ba giá trị là blockhash của block liền trước, địa chỉ hợp đồng DiceGame và biến đếm nonce, rồi trả thưởng prize khi roll nhỏ hơn hoặc bằng 5. Vì cả ba đầu vào đều công khai và cố định trong suốt một giao dịch, hợp đồng tấn công RiggedRoll có thể tính trước kết quả ngay trước khi đặt cược.
 
-Vì toàn bộ ba tham số đầu vào đều công khai và không thay đổi trong cùng một giao dịch, RiggedRoll khai thác lỗ hổng theo cơ chế dự đoán trước kết hợp hoàn tác chọn lọc:
-\begin{itemize}
-  \item Hàm riggedRoll kiểm tra số dư vốn cược tối thiểu 0.002 ether trong hợp đồng (nhận vốn qua hàm receive) và tái tính toán chính xác giá trị roll bằng cùng công thức keccak256.
-  \item Khi kết quả dự đoán lớn hơn 5, hàm chủ động hoàn tác giao dịch bằng lỗi NotWinningRoll(roll). Nhờ tính chất nguyên tử của EVM, giao dịch thất bại không làm mất tiền cược 0.002 ether và không làm thay đổi nonce của DiceGame.
-  \item Chỉ khi kết quả dự đoán nhỏ hơn hoặc bằng 5, RiggedRoll mới gọi diceGame.rollTheDice với 0.002 ether đính kèm, bảo đảm tỷ lệ thắng 100 phần trăm ở mọi lần giao dịch thành công.
-\end{itemize}
+Hàm riggedRoll kiểm tra số dư tối thiểu 0.002 ether trong hợp đồng (nhận vốn qua receive) và chạy lại phép băm keccak256 trên cùng dữ liệu của DiceGame. Nếu roll lớn hơn 5, hàm chủ động hoàn tác bằng lỗi NotWinningRoll(roll) nên giao dịch không mất tiền cược và không làm tăng nonce; chỉ khi roll nhỏ hơn hoặc bằng 5, RiggedRoll mới gọi diceGame.rollTheDice kèm 0.002 ether để nhận thưởng.
 
-Chi phí triển khai RiggedRoll đo được là 472,654 gas (1,708 bytes bytecode), thực thi một lượt riggedRoll thắng tốn 93,966 gas và rút lợi nhuận qua withdraw tốn 31,134 gas. Khi vận hành trên Sepolia, DiceGame được nạp sẵn 0.005 ETH quỹ thưởng ban đầu; người dùng chỉ cần cấp tối thiểu 0.002 ETH vào địa chỉ RiggedRoll trước khi kích hoạt hàm tấn công.
+Chi phí triển khai RiggedRoll đạt 472,654 gas (1,708 bytes bytecode), mỗi lượt riggedRoll thắng tốn 93,966 gas và rút ETH qua withdraw tốn 31,134 gas. Trên Sepolia, DiceGame đã có sẵn 0.005 ETH tiền thưởng; nếu cần kích hoạt riggedRoll trực tiếp trên giao diện, cần gửi trước tối thiểu 0.002 ETH vào địa chỉ RiggedRoll.
 
 \section{Challenge 4: Build a DEX}
 
-Sàn giao dịch phi tập trung DEX triển khai mô hình tạo lập thị trường tự động dựa trên bất biến tích hằng số x nhân y bằng k với phí giao dịch 0.3 phần trăm cho nhà cung cấp thanh khoản. Hợp đồng quản lý dự trữ đồng thời của ETH và token ERC-20 Balloons, được khởi tạo thanh khoản ban đầu trên Sepolia ở mức 0.02 ETH và 0.02 BAL.
+Hợp đồng DEX quản lý dự trữ ETH và token ERC-20 Balloons theo công thức tích hằng số x nhân y bằng k với phí giao dịch 0.3 phần trăm, được khởi tạo thanh khoản trên Sepolia ở mức 0.02 ETH và 0.02 BAL. Hàm price nhân lượng đầu vào với 997 trước khi chia cho mẫu số gồm 1000 lần dự trữ đầu vào cộng 997 lần lượng đầu vào nhằm tránh mất độ chính xác trong phép chia nguyên của Solidity.
 
-Các nguyên tắc tính toán số học nguyên trong Solidity được xử lý để tránh sai số làm tròn có lợi cho kẻ tấn công:
-\begin{itemize}
-  \item Công thức định giá price nhân lượng đầu vào với hệ số 997 và chia cho mẫu số gồm 1000 lần dự trữ đầu vào cộng 997 lần lượng đầu vào, thực hiện phép nhân trước phép chia để không bị triệt tiêu phần thập phân.
-  \item Trong hàm ethToToken, dự trữ ETH trước giao dịch được tính bằng address(this).balance trừ đi msg.value nhằm phản ánh đúng tỷ lệ bể thanh khoản tại thời điểm trước khi cộng thêm ETH mới.
-  \item Hàm deposit tính lượng token cần nạp theo tỷ lệ dự trữ hiện tại và cộng thêm 1 wei nhằm bù trừ phần làm tròn xuống của phép chia nguyên, ngăn chặn tình trạng pha loãng cổ phần thanh khoản LP.
-  \item Thiết kế hiện tại chưa tích hợp tham số đầu ra tối thiểu (minOutput) để chống tấn công kẹp giữa (sandwich attack) trong mempool, đây là điểm đánh đổi cố hữu giữa độ đơn giản của AMM cơ bản và khả năng chống MEV.
-\end{itemize}
+Khi hoán đổi ETH lấy token qua ethToToken, dự trữ ETH trước giao dịch được tính bằng address(this).balance trừ đi msg.value để không tính gộp lượng ETH vừa gửi vào tỷ giá. Ở hàm deposit, lượng token nạp thêm được tính theo tỷ lệ dự trữ hiện tại cộng thêm 1 wei nhằm bù phần làm tròn xuống của phép chia nguyên, tránh pha loãng cổ phần LP. Thiết kế hiện tại chưa có tham số minOutput để giới hạn trượt giá trước sandwich attack trong mempool.
 
 \section{Challenge 5: Oracles}
 
-Challenge 5 đối chiếu ba kiến trúc oracle với mức độ phi tập trung và cơ chế bảo chứng kinh tế tăng dần, được kiểm chứng qua 81 ca kiểm thử đơn vị (14 ca cho WhitelistOracle, 32 ca cho StakingOracle và 35 ca cho OptimisticOracle). Các thông số kỹ thuật và chi phí triển khai được tổng hợp ở \cref{tab:oracles}.
+Challenge 5 triển khai ba kiến trúc oracle theo mức độ phi tập trung và ràng buộc kinh tế tăng dần, vượt qua 81 ca kiểm thử đơn vị (14 ca cho WhitelistOracle, 32 ca cho StakingOracle và 35 ca cho OptimisticOracle). Thông số kỹ thuật và chi phí triển khai được tóm tắt trong \cref{tab:oracles}.
 
 \begin{table}[H]
 \centering
@@ -284,11 +256,10 @@ OptimisticOracle & Vòng đời 6 trạng thái, cọc gấp 2 lần thưởng, 
 \end{tabularx}}
 \end{table}
 
-Cơ chế bảo đảm dữ liệu của từng phân hệ được thiết kế như sau:
-\begin{itemize}
-  \item WhitelistOracle duy trì mảng các hợp đồng SimpleOracle bằng thao tác xóa swap-and-pop có độ phức tạp hằng số. Khi truy vấn getPrice, hệ thống loại bỏ các báo cáo có tuổi vượt quá 24 giây, sắp xếp bằng giải thuật chọn và trích xuất trung vị thông qua thư viện StatisticsUtils.
-  \item StakingOracle ràng buộc trách nhiệm bằng token ORA: mỗi node ký quỹ tối thiểu 100 ORA, nhận thưởng 1 ORA cho mỗi báo cáo hợp lệ trong bucket 24 block, bị trừ 1 ORA cho mỗi bucket bỏ lỡ thông qua getEffectiveStake khi rút vốn tại exitNode (sau thời gian chờ 2 bucket), và bị cắt phạt 100 ORA (chia 10 phần trăm cho người tố cáo) nếu báo giá lệch chặt trên 10 phần trăm so với trung vị bucket đã chốt.
-  \item OptimisticOracle vận hành theo mô hình giả định đúng nếu không bị phản đối: người yêu cầu gửi phần thưởng reward, người đề xuất đặt tiền cọc bằng 2 lần reward. Nếu không có tranh chấp sau cửa sổ 180 giây, người đề xuất nhận tổng cộng 3 lần reward; nếu có phản đối kèm tiền cọc đối ứng, hợp đồng Decider phân xử kết quả cuối cùng để phân định người thắng nhận phần thưởng và tiền cọc.
-\end{itemize}
+WhitelistOracle quản lý mảng các hợp đồng SimpleOracle bằng thao tác swap-and-pop có độ phức tạp hằng số. Khi gọi getPrice, hợp đồng loại bỏ các báo cáo có tuổi quá 24 giây, sắp xếp giá trị còn hạn bằng giải thuật chọn và lấy trung vị qua thư viện StatisticsUtils.
+
+StakingOracle ràng buộc trách nhiệm bằng token ORA: mỗi node ký quỹ tối thiểu 100 ORA, nhận 1 ORA cho mỗi báo cáo hợp lệ trong bucket 24 block, bị trừ 1 ORA cho mỗi bucket bỏ lỡ qua getEffectiveStake khi rút vốn ở exitNode (sau 2 bucket chờ), và bị cắt phạt 100 ORA (chia 10 phần trăm cho người tố cáo) nếu báo giá lệch chặt trên 10 phần trăm so với trung vị bucket đã chốt.
+
+OptimisticOracle giả định đề xuất đúng nếu không có phản đối: người yêu cầu gửi reward, người đề xuất đặt tiền cọc bằng 2 lần reward. Sau cửa sổ 180 giây không có tranh chấp, người đề xuất nhận tổng cộng 3 lần reward; nếu có phản đối kèm tiền cọc đối ứng, hợp đồng Decider phân xử kết quả cuối cùng để xác định bên thắng nhận phần thưởng và tiền cọc.
 
 \end{document}
