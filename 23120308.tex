@@ -127,7 +127,7 @@ Bảng 1 tổng hợp các thông số kiểm chứng thực nghiệm của từ
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\centering\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
 \toprule
 \rowcolor{NavyBlue}
-\textcolor{white}{\textbf{Challenge}} & \textcolor{white}{\textbf{Unit Test}} & \textcolor{white}{\textbf{Contract chính (Sepolia)}} & \textcolor{white}{\textbf{Frontend Vercel}} \\
+\textcolor{white}{\textbf{Challenge}} & \textcolor{white}{\textbf{Unit Test}} & \textcolor{white}{\textbf{Testnet contract URL (Sepolia)}} & \textcolor{white}{\textbf{Frontend Vercel}} \\
 \midrule
 C0: Tokenization & 3/3 & \url{https://sepolia.etherscan.io/address/0xce3d7ee187685ff7811dea8288ded5941565860f} & \url{https://tokenization-kohl.vercel.app} \\
 \rowcolor{ZebraRow}
@@ -146,7 +146,7 @@ Trong quá trình đóng gói và xuất bản ứng dụng lên Vercel từ th�
 
 \section{Challenge 0: Tokenization}
 
-Hợp đồng YourCollectible cài đặt chuẩn ERC-721 kết hợp hai phần mở rộng ERC721Enumerable và ERC721URIStorage, cho phép đúc NFT kèm siêu dữ liệu lưu trữ trên IPFS và truy vấn danh sách token theo chủ sở hữu. Bộ kiểm thử Hardhat đạt 3/3 ca thành công, hợp đồng triển khai tại địa chỉ 0xce3d7ee187685ff7811dea8288ded5941565860f (mã nguồn đã được verify trên Sepolia Etherscan) và giao diện vận hành tại \url{https://tokenization-kohl.vercel.app}.
+Hợp đồng YourCollectible cài đặt chuẩn ERC-721 kết hợp hai phần mở rộng ERC721Enumerable và ERC721URIStorage, cho phép đúc NFT kèm siêu dữ liệu lưu trữ trên IPFS và truy vấn danh sách token theo chủ sở hữu. Bộ kiểm thử Hardhat đạt 3/3 ca thành công, hợp đồng triển khai và verify trên Sepolia Etherscan tại \url{https://sepolia.etherscan.io/address/0xce3d7ee187685ff7811dea8288ded5941565860f} và giao diện vận hành tại \url{https://tokenization-kohl.vercel.app}.
 
 Hàm mintItem nhận địa chỉ người nhận và chuỗi tokenURI, tăng biến đếm tokenIdCounter và phát hành sự kiện Transfer khi đúc hoặc chuyển nhượng. Trang giao diện đọc lại lịch sử sự kiện thông qua hook useScaffoldEventHistory để hiển thị danh sách sở hữu và lịch sử giao dịch theo thời gian thực.
 
@@ -158,7 +158,7 @@ Hàm mintItem nhận địa chỉ người nhận và chuỗi tokenURI, tăng bi
 
 \section{Challenge 1: Crowdfunding App}
 
-Hợp đồng CrowdFund điều phối quá trình gọi vốn ETH cộng đồng với ngưỡng mục tiêu 1 ether và thời hạn 30 giây kể từ thời điểm triển khai, vượt qua 13/13 ca kiểm thử đơn vị. Hợp đồng CrowdFund được triển khai và verify tại 0xf0202d735a7b7796b9bdc8ecb347aaf563396d5c, liên kết với hợp đồng FundingRecipient tại 0xa8aada9ef20b75189110dd1f156f55aca9592325, cùng giao diện tại \url{https://nextjs-nu-eight-77.vercel.app}.
+Hợp đồng CrowdFund điều phối quá trình gọi vốn ETH cộng đồng với ngưỡng mục tiêu 1 ether và thời hạn 30 giây kể từ thời điểm triển khai, vượt qua 13/13 ca kiểm thử đơn vị. Hợp đồng CrowdFund được triển khai và verify tại \url{https://sepolia.etherscan.io/address/0xf0202d735a7b7796b9bdc8ecb347aaf563396d5c}, liên kết với hợp đồng FundingRecipient tại \url{https://sepolia.etherscan.io/address/0xa8aada9ef20b75189110dd1f156f55aca9592325}, cùng giao diện tại \url{https://nextjs-nu-eight-77.vercel.app}.
 
 Cơ chế chuyển trạng thái được bảo vệ bằng modifier notCompleted và hàm execute:
 \begin{itemize}
@@ -169,8 +169,8 @@ Cơ chế chuyển trạng thái được bảo vệ bằng modifier notComplete
 
 \begin{lstlisting}[language=bash]
 13 passing (3s)
-CrowdFund deployed: 0xf0202d735a7b7796b9bdc8ecb347aaf563396d5c (verified)
-FundingRecipient deployed: 0xa8aada9ef20b75189110dd1f156f55aca9592325 (verified)
+CrowdFund: https://sepolia.etherscan.io/address/0xf0202d735a7b7796b9bdc8ecb347aaf563396d5c (verified)
+FundingRecipient: https://sepolia.etherscan.io/address/0xa8aada9ef20b75189110dd1f156f55aca9592325 (verified)
 \end{lstlisting}
 
 \begin{figure}[h!]
@@ -181,7 +181,7 @@ FundingRecipient deployed: 0xa8aada9ef20b75189110dd1f156f55aca9592325 (verified)
 
 \section{Challenge 2: Token Vendor}
 
-Hệ thống gồm hợp đồng token YourToken (chuẩn ERC-20, tổng cung 1000 token) và máy bán hàng tự động Vendor (kế thừa Ownable) hoạt động theo tỷ giá cố định 100 token cho mỗi ETH, đạt 13/13 ca kiểm thử. Cả hai hợp đồng đã được verify trên Sepolia Etherscan lần lượt tại 0x57d82a9ba4539599fdc9de1f4eb0c9397cf5783f và 0xfc92bf641f1f420145f764f8a98348129009c16f, phục vụ giao diện tại \url{https://challenge-token-vendor-zeta.vercel.app}.
+Hệ thống gồm hợp đồng token YourToken (chuẩn ERC-20, tổng cung 1000 token) và máy bán hàng tự động Vendor (kế thừa Ownable) hoạt động theo tỷ giá cố định 100 token cho mỗi ETH, đạt 13/13 ca kiểm thử. Cả hai hợp đồng đã được verify trên Sepolia Etherscan lần lượt tại \url{https://sepolia.etherscan.io/address/0x57d82a9ba4539599fdc9de1f4eb0c9397cf5783f} và \url{https://sepolia.etherscan.io/address/0xfc92bf641f1f420145f764f8a98348129009c16f}, phục vụ giao diện tại \url{https://challenge-token-vendor-zeta.vercel.app}.
 
 Luồng mua token (buyTokens) xác thực giá trị ETH gửi kèm khác 0 và kiểm tra tồn kho token của Vendor trước khi chuyển giao. Ngược lại, luồng bán lại token (sellTokens) sử dụng cơ chế ủy quyền hai bước của ERC-20: người dùng gọi approve cho phép địa chỉ Vendor chi tiêu lượng token xác định, sau đó Vendor thực thi transferFrom để thu hồi token và hoàn trả lượng ETH tương ứng qua call. Quyền rút ETH tích lũy (withdraw) được giới hạn nghiêm ngặt qua modifier onlyOwner.
 
@@ -193,7 +193,7 @@ Luồng mua token (buyTokens) xác thực giá trị ETH gửi kèm khác 0 và 
 
 \section{Challenge 3: Dice Game}
 
-Hợp đồng tấn công RiggedRoll khai thác lỗ hổng giả ngẫu nhiên tất định trong DiceGame, đạt 8/8 ca kiểm thử với tỷ lệ thắng 100 phần trăm ở các lần gọi thành công. Hợp đồng DiceGame (nạp sẵn 0.005 ETH tiền thưởng) và RiggedRoll đã được triển khai trên Sepolia tại 0x3e73f6b3d781790ef0050347fe11653f4d69f909 và 0x9a8763b91c436cbf75db2de679e99b9763e0d8f7, kết nối với giao diện tại \url{https://challenge-dice-game-beta-three.vercel.app}.
+Hợp đồng tấn công RiggedRoll khai thác lỗ hổng giả ngẫu nhiên tất định trong DiceGame, đạt 8/8 ca kiểm thử với tỷ lệ thắng 100 phần trăm ở các lần gọi thành công. Hợp đồng DiceGame (nạp sẵn 0.005 ETH tiền thưởng) và RiggedRoll đã được triển khai trên Sepolia tại \url{https://sepolia.etherscan.io/address/0x3e73f6b3d781790ef0050347fe11653f4d69f909} và \url{https://sepolia.etherscan.io/address/0x9a8763b91c436cbf75db2de679e99b9763e0d8f7}, kết nối với giao diện tại \url{https://challenge-dice-game-beta-three.vercel.app}.
 
 Vì DiceGame tính giá trị roll bằng phép băm keccak256 trên ba biến công khai là blockhash của block liền trước, địa chỉ hợp đồng và biến đếm nonce rồi chia lấy dư cho 16, hàm riggedRoll có thể tái tính toán chính xác kết quả ngay trong cùng ngữ cảnh giao dịch. Nếu kết quả dự đoán lớn hơn 5, hàm chủ động hoàn tác giao dịch bằng lỗi NotWinningRoll để không mất phí cược 0.002 ether; chỉ khi kết quả nhỏ hơn hoặc bằng 5, hàm mới chuyển tiền cược sang DiceGame.rollTheDice để nhận thưởng.
 
@@ -205,7 +205,7 @@ Vì DiceGame tính giá trị roll bằng phép băm keccak256 trên ba biến c
 
 \section{Challenge 4: Build a DEX}
 
-Sàn giao dịch phi tập trung DEX cài đặt mô hình tạo lập thị trường tự động theo công thức tích hằng số x nhân y bằng k với mức phí giao dịch 0.3 phần trăm, đạt 12/12 ca kiểm thử. Hợp đồng DEX và token Balloons đã được verify trên Sepolia tại 0x3ef40b30917c67b4458aea3c57ce855a2e5064cd và 0x7455731544be86177b5e24969972d911ba1336b4 (khởi tạo thanh khoản ban đầu 0.02 ETH và 0.02 BAL), vận hành cùng giao diện tại \url{https://challenge-dex-two-delta.vercel.app}.
+Sàn giao dịch phi tập trung DEX cài đặt mô hình tạo lập thị trường tự động theo công thức tích hằng số x nhân y bằng k với mức phí giao dịch 0.3 phần trăm, đạt 12/12 ca kiểm thử. Hợp đồng DEX và token Balloons đã được verify trên Sepolia tại \url{https://sepolia.etherscan.io/address/0x3ef40b30917c67b4458aea3c57ce855a2e5064cd} và \url{https://sepolia.etherscan.io/address/0x7455731544be86177b5e24969972d911ba1336b4} (khởi tạo thanh khoản ban đầu 0.02 ETH và 0.02 BAL), vận hành cùng giao diện tại \url{https://challenge-dex-two-delta.vercel.app}.
 
 Hàm price tính lượng đầu ra theo công thức nhân phần đầu vào với 997 trên mẫu số gồm 1000 lần dự trữ đầu vào cộng 997 lần lượng đầu vào nhằm tránh sai số làm tròn số nguyên trong Solidity. Giao dịch hoán đổi hai chiều (ethToToken và tokenToEth) đọc dự trữ trước khi cộng thêm lượng nạp mới, trong khi cơ chế cung cấp thanh khoản (deposit) cộng thêm 1 wei vào lượng token nạp để bù trừ phần làm tròn xuống khi chia nguyên.
 
@@ -224,18 +224,18 @@ Challenge 5 hoàn thiện ba kiến trúc oracle từ mô hình tập trung đ�
 \caption{Danh sách hợp đồng triển khai cho Challenge 5 trên Sepolia}
 \vspace{4pt}
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X}
 \toprule
 \rowcolor{NavyBlue}
-\textcolor{white}{\textbf{Phân hệ}} & \textcolor{white}{\textbf{Hợp đồng}} & \textcolor{white}{\textbf{Địa chỉ Sepolia}} \\
+\textcolor{white}{\textbf{Phân hệ}} & \textcolor{white}{\textbf{Hợp đồng}} & \textcolor{white}{\textbf{Testnet contract URL (Sepolia)}} \\
 \midrule
-00\_Whitelist & WhitelistOracle & 0xfc1d4d21d6b6d4846c51e19de48c54363479897e \\
+00\_Whitelist & WhitelistOracle & \url{https://sepolia.etherscan.io/address/0xfc1d4d21d6b6d4846c51e19de48c54363479897e} \\
 \rowcolor{ZebraRow}
-01\_Staking & ORA (OracleToken) & 0xa4bd907d8f9dc8c0ccf1e8470bafd7f25e9921cf \\
-01\_Staking & StakingOracle & 0xab1729ac098d64c52714dcaf3d5d209fe62486b4 \\
+01\_Staking & ORA (OracleToken) & \url{https://sepolia.etherscan.io/address/0xa4bd907d8f9dc8c0ccf1e8470bafd7f25e9921cf} \\
+01\_Staking & StakingOracle & \url{https://sepolia.etherscan.io/address/0xab1729ac098d64c52714dcaf3d5d209fe62486b4} \\
 \rowcolor{ZebraRow}
-02\_Optimistic & OptimisticOracle & 0x4e57fe4b674bfabfdfa1440397b1b8e180643e1e \\
-02\_Optimistic & Decider & 0xe42acea56bd66c6edd1716339a54f53c1834fc64 \\
+02\_Optimistic & OptimisticOracle & \url{https://sepolia.etherscan.io/address/0x4e57fe4b674bfabfdfa1440397b1b8e180643e1e} \\
+02\_Optimistic & Decider & \url{https://sepolia.etherscan.io/address/0xe42acea56bd66c6edd1716339a54f53c1834fc64} \\
 \bottomrule
 \end{tabularx}
 \end{table}
